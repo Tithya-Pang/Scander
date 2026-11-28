@@ -1,0 +1,25 @@
+# Render Blueprint for the Scander backend (Express API).
+# In Render: New -> Blueprint -> pick this repo. Secret values are entered in the dashboard.
+services:
+  - type: web
+    name: scander-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: RESTAURANT_ID
+        sync: false
+      # Hosted frontend address(es), comma-separated, no trailing slash.
+      - key: FRONTEND_URL
+        sync: false
