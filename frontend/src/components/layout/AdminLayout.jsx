@@ -189,7 +189,10 @@ export default function AdminLayout() {
           className="a-brand"
           onClick={() => setSidebarOpen(false)}
         >
-          <BrandLogo className="a-logo" />
+          <BrandLogo
+            className="a-logo"
+            variant={theme === 'dark' || (theme === 'auto' && systemDark) ? 'light' : 'dark'}
+          />
           <small className="a-brand-label">Admin Workspace</small>
         </Link>
 
