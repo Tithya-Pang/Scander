@@ -10,6 +10,8 @@ export function saveStaffSession(accessToken, user) {
       user,
     })
   );
+
+  window.dispatchEvent(new Event('staff-session-updated'));
 }
 
 // Retrieve the current session.
@@ -25,4 +27,5 @@ export function getStaffSession() {
 // Clear session during logout.
 export function clearStaffSession() {
   sessionStorage.removeItem(SESSION_KEY);
+  window.dispatchEvent(new Event('staff-session-updated'));
 }

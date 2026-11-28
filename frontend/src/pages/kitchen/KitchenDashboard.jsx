@@ -10,7 +10,7 @@ const columns = [
 ];
 
 export default function KitchenDashboard() {
-  const { orders, ordersStatus, ordersError, refreshOrders, history, now } = useKitchen();
+  const { orders, ordersStatus, ordersError, refreshOrders, history, now, settings } = useKitchen();
   const byStage = { received: [], preparing: [], ready: [] };
   const today = new Date(now).toDateString();
   orders.forEach(order => {
@@ -20,7 +20,7 @@ export default function KitchenDashboard() {
   const completedToday = history.filter(order => new Date(order.completedAt).toDateString() === today);
   Object.values(byStage).forEach(list => list.sort((a, b) => a.receivedAt - b.receivedAt));
   const active = [...byStage.received, ...byStage.preparing, ...byStage.ready];
-  const waiting = active.filter(order => minutesBetween(order.receivedAt, now) >= RUSH_THRESHOLD_MINUTES).length;
+  const waiting = active.filter(order => minutesBetween(order.receivedAt, now) >= (settings.rushMinutes ?? RUSH_THRESHOLD_MINUTES)).length;
   const avgPrep = completedToday.length ? completedToday.reduce((sum, order) => sum + prepMinutes(order), 0) / completedToday.length : null;
 
   return <section className="k-page">
@@ -32,7 +32,7 @@ export default function KitchenDashboard() {
       <div className="k-stats">
         <KitchenStat icon="clock" value={avgPrep === null ? '—' : `${avgPrep.toFixed(1)}m`} label="Avg. prep time today"/>
         <KitchenStat icon="cloche" value={active.length} label="Active orders"/>
-        <KitchenStat icon="alert" value={waiting} label={`Waiting ≥ ${RUSH_THRESHOLD_MINUTES} min`} tone={waiting ? 'warn' : undefined}/>
+        <KitchenStat icon="alert" value={waiting} label={`Waiting ≥ ${settings.rushMinutes ?? RUSH_THRESHOLD_MINUTES} min`} tone={waiting ? 'warn' : undefined}/>
       </div>
     </header>
     {ordersStatus === 'error'

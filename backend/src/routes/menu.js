@@ -1,4 +1,4 @@
-import { getMenu } from "../controllers/menu.js";
+import { getMenu, getRestaurantInfo } from "../controllers/menu.js";
 
 import express from 'express';
 
@@ -28,8 +28,12 @@ import {
 
 const router = express.Router();
 
-// All routes require staff authentication.
+// Public routes — no login required
 router.get("/", getMenu);
+
+router.get("/restaurant/:restaurantId", getRestaurantInfo);
+
+// Protected routes — staff login required
 router.use(authenticate);
 
 // ==========================================

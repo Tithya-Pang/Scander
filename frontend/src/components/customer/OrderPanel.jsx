@@ -2,9 +2,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import Icon from '../common/Icon';
 
-const money = value => `$${value.toFixed(2)}`;
+
 export default function OrderPanel({ standalone = false }) {
-  const { items, count, changeQuantity, clearCart, instructions, setInstructions, subtotal, tax, total } = useCart();
+  const { items, count, changeQuantity, clearCart, instructions, setInstructions, subtotal, tax, total, taxRate, money, business } = useCart();
   const navigate = useNavigate();
   const { search } = useLocation();
   return <section className={`order-panel${standalone ? ' order-standalone' : ''}`} aria-labelledby={standalone ? 'cart-heading' : 'order-heading'}>
@@ -21,7 +21,8 @@ export default function OrderPanel({ standalone = false }) {
     <div className="order-summary">
       <label className="instructions-label" htmlFor={standalone ? 'cart-instructions' : 'order-instructions'}><Icon name="note" size={17}/> Kitchen Instructions (Optional)</label>
       <textarea id={standalone ? 'cart-instructions' : 'order-instructions'} placeholder="e.g. Less ice, no onions..." value={instructions} onChange={event => setInstructions(event.target.value)} maxLength={500} rows={2}/>
-      <dl className="order-totals"><div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div><div><dt>Estimated Tax (8%)</dt><dd>{money(tax)}</dd></div><div className="order-total"><dt>Total</dt><dd>{money(total)}</dd></div></dl>
+      <dl className="order-totals"><div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div><div><dt>Estimated Tax ({taxRate}%)</dt><dd>{money(tax)}</dd></div><div className="order-total"><dt>Total</dt><dd>{money(total)}</dd></div></dl>
+      {business?.display_currency === 'KHR' && <p className="muted">Approximate KHR at {business.khr_per_usd} per USD. Orders are stored in USD.</p>}
       <button className="checkout-button" disabled={!count} onClick={() => navigate({ pathname: '/customer/checkout', search })}><Icon name="lock" size={20}/> Proceed to Checkout</button>
       <p className="order-footer"><Icon name="leaf" size={17}/> Fresh food. Happier days.</p>
     </div>

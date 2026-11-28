@@ -1,6 +1,6 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { fetchPublicRestaurantInfo } from "../../services/publicRestaurantService";
 import "../../styles/home.css";
 import BrandLogo from "../common/BrandLogo";
 
@@ -14,19 +14,34 @@ const links = [
 
 export default function GGLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [restaurant, setRestaurant] = useState(null);
+
+  useEffect(() => {
+    fetchPublicRestaurantInfo()
+      .then(setRestaurant)
+      .catch((error) => {
+        console.error(
+          "Failed to load restaurant branding:",
+          error
+        );
+      });
+  }, []);
+
+  const restaurantName = restaurant?.name || "Gather Grounds";
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <div className="gg-home">
+      {/* Header */}
       <header className="gg-header">
         <div className="gg-container gg-nav">
-          {/* Restaurant branding */}
+          {/* Brand logo */}
           <Link
             to="/"
             className="gg-brand"
             onClick={closeMenu}
-            aria-label="Gather Grounds home"
+            aria-label={`${restaurantName} home`}
           >
             <BrandLogo className="gg-logo" />
           </Link>
@@ -83,7 +98,7 @@ export default function GGLayout() {
       </header>
 
       {/* Current page */}
-      <Outlet />
+      <Outlet context={{ restaurant, restaurantName }} />
 
       {/* Shared footer */}
       <footer className="gg-footer">
@@ -95,7 +110,7 @@ export default function GGLayout() {
           </span>
 
           <small>
-            © {new Date().getFullYear()} Gather Grounds
+            © {new Date().getFullYear()} {restaurantName}
           </small>
         </div>
       </footer>

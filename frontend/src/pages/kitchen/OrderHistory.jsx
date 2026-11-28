@@ -8,7 +8,7 @@ import { dishCount, formatClock, formatDate, itemSummary, orderTotals, prepMinut
 const PAGE_SIZE = 10;
 const DAY = 24 * 60 * 60 * 1000;
 const dateOptions = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['all', 'All time']];
-const statusOptions = [['completed', 'Status: Completed'], ['on-time', 'Status: On time'], ['delayed', `Status: Delayed (≥ ${RUSH_THRESHOLD_MINUTES} min)`]];
+
 const defaults = { q: '', date: 'week', table: 'all', status: 'completed', page: '1' };
 
 function inDateRange(time, range, now) {
@@ -47,7 +47,9 @@ function FilterSelect({ icon, label, value, options, onChange }) {
 }
 
 export default function OrderHistory() {
-  const { history, historyStatus, historyError, historyTruncated, refreshHistory, now } = useKitchen();
+  const { history, historyStatus, historyError, historyTruncated, refreshHistory, now, settings } = useKitchen();
+  const threshold = settings.rushMinutes ?? RUSH_THRESHOLD_MINUTES;
+  const statusOptions = [['completed','Status: Completed'],['on-time','Status: On time'],['delayed',`Status: Delayed (≥ ${threshold} min)`]];
   const [params, setParams] = useSearchParams();
   useEffect(() => { refreshHistory(); }, [refreshHistory]);
   const filters = { ...defaults, ...Object.fromEntries(params) };
@@ -63,7 +65,7 @@ export default function OrderHistory() {
   const rows = completed.filter(order => matchesSearch(order, filters.q.trim())
     && inDateRange(order.completedAt, filters.date, now)
     && (filters.table === 'all' || String(order.table) === filters.table)
-    && (filters.status === 'completed' || (filters.status === 'delayed') === (prepMinutes(order) >= RUSH_THRESHOLD_MINUTES)));
+    && (filters.status === 'completed' || (filters.status === 'delayed') === (prepMinutes(order) >= threshold)));
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, Number(filters.page) || 1), pageCount);
@@ -110,7 +112,7 @@ export default function OrderHistory() {
             </td>
             <td className="k-time">{formatClock(order.receivedAt)}{new Date(order.completedAt).toDateString() !== today && <small>{formatDate(order.completedAt)}</small>}</td>
             <td className="k-time">{formatClock(order.completedAt)}</td>
-            <td className={prep >= RUSH_THRESHOLD_MINUTES ? 'k-prep-late' : undefined}>{prep} min</td>
+            <td className={prep >= threshold ? 'k-prep-late' : undefined}>{prep} min</td>
             <td><StatusPill status="completed"/></td>
             <td><Link className="k-btn k-btn-outline k-btn-sm" to={`/kitchen/history/${order.id}`} state={{ from: params.toString() }}>Details<Icon name="chevronRight" size={14}/></Link></td>
           </tr>;

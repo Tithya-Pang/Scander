@@ -21,6 +21,9 @@ import {
   getAdminDashboardStats,
   getAdminDashboardAnalytics,
   getAdminPopularDishes,
+
+  getAdminRestaurantSettings,
+  editAdminRestaurantSettings,
 } from "../controllers/admin.js";
 
 const router = express.Router();
@@ -77,5 +80,16 @@ router.get("/dashboard/stats", getAdminDashboardStats);
 router.get("/dashboard/analytics", getAdminDashboardAnalytics);
 
 router.get("/dashboard/popular-dishes", getAdminPopularDishes);
+
+router.get(
+  "/settings/restaurant",
+  getAdminRestaurantSettings
+);
+
+// Update restaurant settings
+router.patch(
+  "/settings/restaurant",
+  editAdminRestaurantSettings
+);
 
 export default router;

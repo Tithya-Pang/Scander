@@ -24,6 +24,7 @@ export const defaultSettings = {
   tone: 'double-gong',
   volume: 'standard',
   rushAlerts: true,
+  rushMinutes: 12,
   theme: 'light',
 };
 

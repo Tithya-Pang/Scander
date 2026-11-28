@@ -9,8 +9,6 @@ import {
 
 const money = value => `$${value.toFixed(2)}`;
 
-// The demo dataset is dated October 24, 2026.
-// Use that date as the reference for the demo chart.
 const DEMO_END_DATE = '2026-10-24';
 
 function previousDates(endDate, days) {

@@ -1,5 +1,5 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchPublicRestaurantInfo } from "../../services/publicRestaurantService";
 import "../../styles/public-pages.css";
 
 const contact = {
@@ -84,6 +84,29 @@ export default function Contact() {
   const [selectedBranchId, setSelectedBranchId] =
     useState("riverside");
 
+  const [restaurant, setRestaurant] = useState(null);
+
+  useEffect(() => {
+    fetchPublicRestaurantInfo()
+      .then(setRestaurant)
+      .catch((error) => {
+        console.error("Failed to load restaurant info:", error);
+      });
+  }, []);
+
+  const restaurantName = restaurant?.name || "Gather Grounds";
+  const restaurantEmail = restaurant?.email || contact.email;
+
+  const restaurantPhones = restaurant?.phone
+    ? [
+        {
+          label: restaurant.phone,
+          value: restaurant.phone.replace(/[\s()-]/g, "")
+        },
+        contact.phones[1]
+      ]
+    : contact.phones;
+
   const selectedBranch =
     branches.find(
       (branch) => branch.id === selectedBranchId
@@ -94,7 +117,7 @@ export default function Contact() {
       {/* PAGE HEADER */}
       <section className="gg-container gg-contact-heading">
         <span className="gg-kicker">
-          GATHER GROUNDS / CONTACT
+          {restaurantName.toUpperCase()} / CONTACT
         </span>
 
         <h1>
@@ -105,7 +128,7 @@ export default function Contact() {
 
         <p>
           Have a question or planning your next visit?
-          Reach out to us or find a Gather Grounds
+          Reach out to us or find a {restaurantName}
           location near you.
         </p>
       </section>
@@ -138,9 +161,9 @@ export default function Contact() {
 
             <a
               className="gg-contact-email"
-              href={`mailto:${contact.email}`}
+              href={`mailto:${restaurantEmail}`}
             >
-              {contact.email}
+              {restaurantEmail}
             </a>
 
             <p>Send us a message anytime.</p>
@@ -159,14 +182,18 @@ export default function Contact() {
             <h3>Phone</h3>
 
             <div className="gg-contact-phone-list">
-              {contact.phones.map((phone) => (
-                <a
-                  key={phone.value}
-                  href={`tel:+855${phone.value.slice(1)}`}
-                >
-                  {phone.label}
-                </a>
-              ))}
+              {restaurantPhones.map((phone, index) => (
+              <a
+                key={index}
+                href={`tel:${
+                  phone.value.startsWith("0")
+                    ? "+855" + phone.value.slice(1)
+                    : phone.value
+                }`}
+              >
+                {phone.label}
+              </a>
+            ))}
             </div>
 
             <p>Tap a number to call us.</p>
@@ -203,7 +230,7 @@ export default function Contact() {
               ))}
             </div>
 
-            <p>Stay connected with Gather Grounds.</p>
+            <p>Stay connected with {restaurantName}.</p>
           </article>
         </div>
       </section>
@@ -226,7 +253,7 @@ export default function Contact() {
 
             <p>
               With five locations to explore,
-              choose your preferred Gather Grounds
+              choose your preferred {restaurantName}
               branch and find your way to us.
             </p>
           </div>
@@ -363,7 +390,7 @@ export default function Contact() {
       <section className="gg-contact-bottom">
         <div className="gg-container">
           <span className="gg-kicker">
-            SEE YOU AT GATHER GROUNDS
+            SEE YOU AT {restaurantName}
           </span>
 
           <h2>

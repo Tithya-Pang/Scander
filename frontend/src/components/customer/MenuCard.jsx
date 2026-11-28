@@ -1,6 +1,8 @@
+import {useCart} from '../../context/CartContext';
 import { useState } from 'react';
 
 export default function MenuCard({ item, onAdd }) {
+  const {money}=useCart();
   const [imageFailed, setImageFailed] = useState(false);
 
   return <article className="card menu-card">
@@ -14,7 +16,7 @@ export default function MenuCard({ item, onAdd }) {
       <h2>{item.name}</h2>
       <p className="muted">{item.description}</p>
       <div className="menu-bottom">
-        <strong>{item.price == null ? 'Price coming soon' : `$${item.price.toFixed(2)}`}</strong>
+        <strong>{item.price == null ? 'Price coming soon' : money(item.price)}</strong>
         <button className="btn btn-primary btn-small" aria-label={`Add ${item.name}`} disabled={item.price == null} onClick={() => onAdd(item)}>Add +</button>
       </div>
     </div>

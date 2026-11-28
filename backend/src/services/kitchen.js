@@ -121,7 +121,7 @@ export const getActiveOrders = async (restaurantId) => {
   const { data: orders, error: ordersError } = await adminSupabase
     .from("customer_order")
     .select(
-      "order_id, order_number, restaurant_id, table_id, status, customer_note, ordered_at"
+      "order_id, order_number, restaurant_id, table_id, status, total_amount, subtotal_amount, tax_amount, customer_note, ordered_at"
     )
     .eq("restaurant_id", restaurantId)
     .in("status", ACTIVE_STATUSES)
@@ -142,7 +142,7 @@ export const getOrderById = async (restaurantId, orderId) => {
   const { data: order, error: orderError } = await adminSupabase
     .from("customer_order")
     .select(
-      "order_id, order_number, restaurant_id, table_id, status, total_amount, customer_note, ordered_at, completed_at"
+      "order_id, order_number, restaurant_id, table_id, status, total_amount, subtotal_amount, tax_amount, customer_note, ordered_at, completed_at"
     )
     .eq("restaurant_id", restaurantId)
     .eq("order_id", orderId)
@@ -240,7 +240,7 @@ export const getOrderHistory = async (
   const { data, count, error } = await adminSupabase
     .from("customer_order")
     .select(
-      "order_id, order_number, restaurant_id, table_id, status, total_amount, ordered_at, completed_at",
+      "order_id, order_number, restaurant_id, table_id, status, total_amount, subtotal_amount, tax_amount, ordered_at, completed_at",
       { count: "exact" }
     )
     .eq("restaurant_id", restaurantId)

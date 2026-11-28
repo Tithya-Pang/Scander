@@ -515,11 +515,6 @@ export default function MenuManagement() {
               {filteredItems.length} matching items
             </p>
           </div>
-
-          {/* <span className="a-catalog-demo">
-            <Icon name="file" size={15} />
-            Supabase menu data
-          </span> */}
         </div>
 
         {/* FILTERS */}

@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import PasswordSettings from '../../components/common/PasswordSettings';
+import {fetchStaffProfile,saveStaffProfile} from '../../services/authService';
+import { useEffect, useState } from 'react';
 import Icon from '../../components/common/Icon';
 import { playChime, useKitchen } from '../../context/KitchenContext';
 import { minutesBetween, RUSH_THRESHOLD_MINUTES } from '../../data/kitchenOrders';
@@ -30,15 +32,17 @@ export default function KitchenSettings() {
   const { settings, savedAt, saveSettings, now } = useKitchen();
   const [draft, setDraft] = useState(settings);
   const [editingProfile, setEditingProfile] = useState(false);
-  const [profileDraft, setProfileDraft] = useState(settings.profile);
+  const [profileDraft, setProfileDraft] = useState({name:'',email:'',role:''});
+  const [profile,setProfile]=useState(null),[profileBusy,setProfileBusy]=useState(false),[profileMessage,setProfileMessage]=useState('');
+  useEffect(()=>{fetchStaffProfile().then(u=>{setProfile(u);setProfileDraft({name:u.full_name,email:u.email,role:u.role});}).catch(e=>setProfileMessage(e.message));},[]);
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings);
   const set = (key, value) => setDraft(current => ({ ...current, [key]: value }));
   const savedAgo = savedAt && minutesBetween(savedAt, now);
 
-  function applyProfile(event) {
-    event.preventDefault();
-    set('profile', { ...profileDraft, name: profileDraft.name.trim() || draft.profile.name, email: profileDraft.email.trim() });
-    setEditingProfile(false);
+  async function applyProfile(event) {
+    event.preventDefault(); if(profileBusy||!profile||!profileDraft.name.trim())return;
+    setProfileBusy(true);setProfileMessage('');
+    try{const u=await saveStaffProfile(profileDraft.name.trim());setProfile(u);setEditingProfile(false);setProfileMessage('Profile saved.');}catch(e){setProfileMessage(e.message);}finally{setProfileBusy(false);}
   }
 
   return <section className="k-page k-settings">
@@ -53,20 +57,22 @@ export default function KitchenSettings() {
       {editingProfile
         ? <form className="k-profile-card k-profile-form" onSubmit={applyProfile}>
             <label>Name<input value={profileDraft.name} onChange={event => setProfileDraft({ ...profileDraft, name: event.target.value })} required/></label>
-            <label>Email<input type="email" value={profileDraft.email} onChange={event => setProfileDraft({ ...profileDraft, email: event.target.value })}/></label>
-            <label>Role<input value={profileDraft.role} onChange={event => setProfileDraft({ ...profileDraft, role: event.target.value })}/></label>
+            <label>Email<input type="email" value={profileDraft.email} readOnly/></label>
+            <label>Role<input value={profileDraft.role} readOnly/></label>
             <div className="k-form-actions">
-              <button type="button" className="k-btn k-btn-outline" onClick={() => { setProfileDraft(draft.profile); setEditingProfile(false); }}>Cancel</button>
-              <button type="submit" className="k-btn k-btn-primary">Apply</button>
+              <button type="button" className="k-btn k-btn-outline" disabled={!profile||profileBusy} onClick={() => { setProfileDraft({name:profile?.full_name||'',email:profile?.email||'',role:profile?.role||''}); setEditingProfile(false); }}>Cancel</button>
+              <button type="submit" className="k-btn k-btn-primary" disabled={profileBusy}>Apply</button>
             </div>
           </form>
         : <div className="k-profile-card">
-            <span className="k-initials">{initials(draft.profile.name)}</span>
-            <div><div className="k-profile-name"><strong>{draft.profile.name}</strong>{draft.profile.role && <span className="k-role">{draft.profile.role}</span>}</div>
-              {draft.profile.email && <small><Icon name="mail" size={14}/>{draft.profile.email}</small>}</div>
-            <button type="button" className="k-btn k-btn-outline" onClick={() => { setProfileDraft(draft.profile); setEditingProfile(true); }}><Icon name="pencil" size={16}/>Edit Profile</button>
+            <span className="k-initials">{initials(profile?.full_name||'')}</span>
+            <div><div className="k-profile-name"><strong>{profile?.full_name}</strong>{profile?.role && <span className="k-role">{profile?.role}</span>}</div>
+              {profile?.email && <small><Icon name="mail" size={14}/>{profile?.email}</small>}</div>
+            <button type="button" className="k-btn k-btn-outline" disabled={!profile||profileBusy} onClick={() => { setProfileDraft({name:profile?.full_name||'',email:profile?.email||'',role:profile?.role||''}); setEditingProfile(true); }}><Icon name="pencil" size={16}/>Edit Profile</button>
           </div>}
+      {profileMessage&&<p role="status">{profileMessage}</p>}
     </Section>
+    <PasswordSettings kitchen/>
 
     <Section icon="bell" title="Kitchen Order Alerts & Sound Preferences" hint="Configure how incoming tickets and urgent reminders alert the station.">
       <SettingRow icon="bell" title="New Order Notifications" hint="Show a banner (and play the chime below) whenever a new order is received from a table.">
@@ -78,7 +84,8 @@ export default function KitchenSettings() {
         <button type="button" className="k-btn k-btn-outline k-btn-sm" disabled={!draft.sound} onClick={() => playChime(draft.tone, draft.volume)}>Test</button>
         <Toggle label="Notification sound" checked={draft.sound} onChange={value => set('sound', value)}/>
       </SettingRow>
-      <SettingRow icon="timer" title="Order Status Updates & Rush Alerts" hint={`Highlight tickets in amber once they pass the ${RUSH_THRESHOLD_MINUTES}-minute threshold.`}>
+      <SettingRow icon="timer" title="Order Status Updates & Rush Alerts" hint={`Highlight tickets in amber once they pass the ${draft.rushMinutes ?? RUSH_THRESHOLD_MINUTES}-minute threshold.`}>
+        <label>Minutes <input type="number" min="1" max="120" value={draft.rushMinutes ?? 12} onChange={e=>set('rushMinutes',e.target.value === '' ? '' : Number(e.target.value))}/></label>
         <Toggle label="Rush alerts" checked={draft.rushAlerts} onChange={value => set('rushAlerts', value)}/>
       </SettingRow>
     </Section>
@@ -95,7 +102,7 @@ export default function KitchenSettings() {
       <span className={dirty ? 'k-unsaved' : ''}><Icon name={dirty ? 'alert' : 'checkCircle'} size={18}/>{dirty ? 'You have unsaved changes.' : 'All changes saved. Settings are stored in this browser only.'}</span>
       <span className="k-saved-at">{savedAt ? `Last saved ${savedAgo < 1 ? 'just now' : `${savedAgo} min ago`}` : 'Using default settings'}</span>
       {dirty && <button type="button" className="k-btn k-btn-outline" onClick={() => { setDraft(settings); setEditingProfile(false); }}>Discard</button>}
-      <button type="button" className="k-btn k-btn-primary" disabled={!dirty || editingProfile} onClick={() => saveSettings(draft)}><Icon name="check" size={18}/>Save Changes</button>
+      <button type="button" className="k-btn k-btn-primary" disabled={!dirty || editingProfile || !Number.isInteger(draft.rushMinutes) || draft.rushMinutes<1 || draft.rushMinutes>120} onClick={() => saveSettings(draft)}><Icon name="check" size={18}/>Save Changes</button>
     </footer>
   </section>;
 }

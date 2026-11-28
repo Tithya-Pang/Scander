@@ -14,6 +14,9 @@ import {
   getDashboardStatistics,
   getDashboardAnalytics,
   getPopularDishes,
+
+  getRestaurantSettings,
+  updateRestaurantSettings,
 } from "../services/admin.js";
 
 // ==========================================
@@ -525,3 +528,112 @@ export const getAdminPopularDishes = async (req, res) => {
   }
 };
 
+// ==========================================
+// RESTAURANT SETTINGS CONTROLLER
+// ==========================================
+
+// GET restaurant settings
+export const getAdminRestaurantSettings = async (req, res) => {
+  const restaurantId = getRestaurantId(req);
+
+  if (!restaurantId) {
+    return res.status(403).json({
+      success: false,
+      message: "Invalid restaurant assignment",
+    });
+  }
+
+  try {
+    const restaurant = await getRestaurantSettings(restaurantId);
+
+    if (!restaurant) {
+      return res.status(404).json({
+        success: false,
+        message: "Restaurant not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: restaurant,
+    });
+  } catch (error) {
+    console.error("Restaurant Settings Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve restaurant settings",
+    });
+  }
+};
+
+
+// UPDATE restaurant settings
+export const editAdminRestaurantSettings = async (req, res) => {
+  const restaurantId = getRestaurantId(req);
+
+  if (!restaurantId) {
+    return res.status(403).json({
+      success: false,
+      message: "Invalid restaurant assignment",
+    });
+  }
+
+  const { name, address, phone, email } = req.body || {};
+
+  if (typeof name !== "string" || !name.trim()) {
+    return res.status(400).json({
+      success: false,
+      message: "Restaurant name is required",
+    });
+  }
+
+  for (const value of [address, phone, email]) {
+    if (value != null && typeof value !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid restaurant information",
+      });
+    }
+  }
+
+  if (email?.trim() && 
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid email address",
+    });
+  }
+
+  try {
+    const restaurant = await updateRestaurantSettings(
+      restaurantId,
+      {
+        name: name.trim(),
+        address: address?.trim() || null,
+        phone: phone?.trim() || null,
+        email: email?.trim() || null,
+      }
+    );
+
+    if (!restaurant) {
+      return res.status(404).json({
+        success: false,
+        message: "Restaurant not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Restaurant settings updated successfully",
+      data: restaurant,
+    });
+  } catch (error) {
+    console.error("Restaurant Settings Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update restaurant settings",
+    });
+  }
+};

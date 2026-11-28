@@ -16,12 +16,10 @@ export async function apiRequest(path, { body, headers, ...options } = {}) {
   });
 
   if (!response.ok) {
-    let message = `API request failed (${response.status})`;
-    try { const body = await response.json(); if (typeof body.message === 'string') message = body.message; } catch { /* Non-JSON gateway error. */ }
-    const error = new Error(message);
+    const errorBody = await response.json().catch(() => null);
+    const error = new Error(typeof errorBody?.message === 'string' ? errorBody.message : `API request failed (${response.status})`);
     error.status = response.status;
-    // Keep the backend's JSON body (e.g. { message }) for callers that want it.
-    error.body = await response.json().catch(() => null);
+    error.body = errorBody;
     throw error;
   }
 

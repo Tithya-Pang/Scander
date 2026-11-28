@@ -390,3 +390,20 @@ export async function getRestaurantMenu(restaurantId) {
       })),
   };
 }
+
+// ==========================================
+// PUBLIC RESTAURANT INFORMATION
+// ==========================================
+
+export const getPublicRestaurantInfo = async (restaurantId) => {
+  const { data, error } = await adminSupabase
+    .from("restaurant")
+    .select("restaurant_id, name, address, phone, email, logo_url, accept_orders, enforce_hours, opens_at, closes_at, tax_rate, display_currency, khr_per_usd")
+    .eq("restaurant_id", restaurantId)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
+};

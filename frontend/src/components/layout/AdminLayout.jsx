@@ -1,3 +1,4 @@
+import { logoutStaff } from '../../services/authService';
 
 import { useEffect, useState } from 'react';
 
@@ -10,6 +11,8 @@ import {
 
 import Icon from '../common/Icon';
 import BrandLogo from '../common/BrandLogo';
+
+import { getStaffSession } from '../../services/authSession';
 
 // ==========================================
 // ADMIN NAVIGATION
@@ -100,17 +103,12 @@ const pageTitles = {
 
 const SETTINGS_KEY = 'scander.admin.settings.v1';
 
-function getSavedDensity() {
+function readTheme() {
   try {
-    const settings = JSON.parse(
-      localStorage.getItem(SETTINGS_KEY)
-    );
-
-    return settings?.density === 'compact'
-      ? 'compact'
-      : 'comfortable';
+    const theme = JSON.parse(localStorage.getItem(SETTINGS_KEY))?.theme;
+    return ['light', 'dark', 'auto'].includes(theme) ? theme : 'light';
   } catch {
-    return 'comfortable';
+    return 'light';
   }
 }
 
@@ -120,28 +118,49 @@ function getSavedDensity() {
 
 export default function AdminLayout() {
   const { pathname } = useLocation();
-
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [staff, setStaff] = useState(
+    () => getStaffSession()?.user ?? null
+  );
 
-  const [density, setDensity] = useState(getSavedDensity);
+  const [theme, setTheme] = useState(readTheme);
+  const [systemDark, setSystemDark] = useState(
+    () => window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = event => setSystemDark(event.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const update = () => setTheme(readTheme());
+    window.addEventListener('admin-preferences-updated', update);
+    return () => window.removeEventListener('admin-preferences-updated', update);
+  }, []);
+
+  useEffect(() => {
+    function updateStaff() {
+      setStaff(getStaffSession()?.user ?? null);
+    }
+
+    window.addEventListener(
+      'staff-session-updated',
+      updateStaff
+    );
+
+    return () => {
+      window.removeEventListener(
+        'staff-session-updated',
+        updateStaff
+      );
+    };
+  }, []);
 
   const pageTitle =
     pageTitles[pathname] || 'Admin Workspace';
-
-  // Apply the saved display preference.
-  useEffect(() => {
-    const shell = document.querySelector('.admin-shell');
-
-    if (shell) {
-      shell.setAttribute('data-density', density);
-    }
-  }, [density]);
-
-  // Reload the saved preference when the user
-  // navigates back from Admin Settings.
-  useEffect(() => {
-    setDensity(getSavedDensity());
-  }, [pathname]);
 
   // Close the mobile sidebar when navigation changes.
   useEffect(() => {
@@ -150,8 +169,8 @@ export default function AdminLayout() {
 
   return (
     <div
-      className="admin-shell"
-      data-density={density}
+      className={`admin-shell${theme==='auto'&&systemDark?' sc-system-dark':''}`}
+      data-theme={theme}
     >
       {/* ==================================
           SIDEBAR
@@ -230,39 +249,32 @@ export default function AdminLayout() {
 
         <div className="a-sidebar-bottom">
 
-          {/* Demo notice */}
-
-          {/*<div className="a-sidebar-notice">
-            <span className="a-notice-icon">
-              <Icon name="checkCircle" size={18} />
-            </span>
-
-            <div>
-              <strong>Frontend Preview</strong>
-
-              <small>
-                Sample data · No backend connected
-              </small>
-            </div>
-          </div> */}
-
-          {/* Admin profile */}
-
           <div className="a-profile">
             <span className="a-avatar">
               <Icon name="user" size={21} />
             </span>
 
             <div className="a-profile-text">
-              <strong>Restaurant Admin</strong>
-              <small>Administrator · Demo</small>
+              <strong>
+                {staff?.full_name || 'Restaurant Admin'}
+              </strong>
+              <small>
+                {staff?.role === 'ADMIN'
+                  ? 'Administrator'
+                  : staff?.role || 'Staff'}
+              </small>
             </div>
 
             <Link
               to="/login"
-              title="Open staff sign-in preview"
-              aria-label="Open staff sign-in preview"
-              onClick={() => setSidebarOpen(false)}
+              title="Log out"
+              aria-label="Log out"
+              replace
+              onClick={() => {
+                logoutStaff().catch(()=>{});
+
+                setSidebarOpen(false);
+              }}
             >
               <Icon name="logout" size={19} />
             </Link>
@@ -325,15 +337,6 @@ export default function AdminLayout() {
           </div>
 
           <div className="a-topbar-right">
-
-            {/* Demo mode label */}
-
-            {/* <span className="a-demo-indicator">
-              <span />
-              Demo Mode
-            </span> */}
-
-            {/* Switch workspace */}
 
             <Link
               to="/"
