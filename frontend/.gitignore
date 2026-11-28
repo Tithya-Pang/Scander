@@ -6,3 +6,6 @@ dist/
 
 # Generated QRs contain the current frontend address; regenerate when it changes.
 /public/table-qr-codes/
+
+# Wrangler local cache
+.wrangler/

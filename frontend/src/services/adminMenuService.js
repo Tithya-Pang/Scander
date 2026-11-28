@@ -1,9 +1,6 @@
 
-import { apiRequest } from './api';
+import { API_BASE_URL, apiRequest } from './api';
 import { getStaffSession } from './authSession';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 
 function getAuthHeaders() {
   const session = getStaffSession();
@@ -124,7 +121,7 @@ export async function uploadMenuImage(file) {
   formData.append('image', file);
 
   const response = await fetch(
-    `${API_BASE_URL.replace(/\/$/, '')}/menu/images`,
+    `${API_BASE_URL}/menu/images`,
     {
       method: 'POST',
       headers: getAuthHeaders(),

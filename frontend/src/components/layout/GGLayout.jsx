@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { fetchPublicRestaurantInfo } from "../../services/publicRestaurantService";
 import "../../styles/home.css";
+import BrandLogo from "../common/BrandLogo";
 
 const links = [
   { to: "/", label: "Home", end: true },
@@ -20,7 +20,10 @@ export default function GGLayout() {
     fetchPublicRestaurantInfo()
       .then(setRestaurant)
       .catch((error) => {
-        console.error("Failed to load restaurant branding:", error);
+        console.error(
+          "Failed to load restaurant branding:",
+          error
+        );
       });
   }, []);
 
@@ -30,22 +33,17 @@ export default function GGLayout() {
 
   return (
     <div className="gg-home">
+      {/* Header */}
       <header className="gg-header">
         <div className="gg-container gg-nav">
+          {/* Brand logo */}
           <Link
             to="/"
             className="gg-brand"
             onClick={closeMenu}
             aria-label={`${restaurantName} home`}
           >
-            <span className="gg-brand-symbol" aria-hidden="true">
-              g<span>.</span>
-            </span>
-
-            <span className="gg-brand-words">
-              <strong>{restaurantName.toUpperCase()}</strong>
-              <small>POWERED BY SCANDER</small>
-            </span>
+            <BrandLogo className="gg-logo" />
           </Link>
 
           {/* Mobile menu button */}
@@ -105,7 +103,7 @@ export default function GGLayout() {
       {/* Shared footer */}
       <footer className="gg-footer">
         <div className="gg-container gg-footer-content">
-          <strong>{restaurantName.toUpperCase()}</strong>
+          <BrandLogo className="gg-footer-logo" />
 
           <span>
             Your dining experience, powered by Scander.
