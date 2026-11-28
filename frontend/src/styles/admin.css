@@ -4856,7 +4856,6 @@
   }
 }
 
-<<<<<<< HEAD
 /* Shared account and business controls */
 .sc-settings-fields {display:grid;gap:14px;margin-top:16px;max-width:100%;}
 .sc-settings-fields fieldset {display:grid;gap:14px;border:0;padding:0;margin:0;min-width:0;}
@@ -4971,9 +4970,8 @@
   border-color: #5f9c7e;
   outline: 2px solid #5f9c7e;
 }
-=======
+
 .admin-shell .a-brand{flex-direction:column;align-items:flex-start;gap:6px}
 .admin-shell .a-logo{width:150px}
 .admin-shell .a-brand-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-muted)}
 .a-qr-brand .a-qr-logo{width:170px}
->>>>>>> 5dc8463adbc6c0be6dff08e3f36e9470eccf3831
