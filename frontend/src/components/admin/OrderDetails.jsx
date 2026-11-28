@@ -169,7 +169,7 @@ export default function OrderDetails({ order, onClose }) {
           </div>
 
           <div>
-            <span>Estimated Tax (8%)</span>
+            <span>Tax</span>
             <strong>{money(totals.tax)}</strong>
           </div>
 

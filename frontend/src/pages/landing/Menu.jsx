@@ -7,7 +7,7 @@ import "../../styles/public-pages.css";
 export default function Menu() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
-   const { restaurantName } = useOutletContext();
+   const { restaurantName, restaurant } = useOutletContext();
   const visibleItems = filterMenu(
     menuItems,
     category,
@@ -115,7 +115,7 @@ export default function Menu() {
                     <strong>
                       {item.price == null
                         ? "Price coming soon"
-                        : `$${Number(item.price).toFixed(2)}`}
+                        : restaurant?.display_currency === "KHR" ? `៛${Math.round(Number(item.price)*Number(restaurant.khr_per_usd)).toLocaleString("en-US")}` : `$${Number(item.price).toFixed(2)}`}
                     </strong>
 
                     <span>View only</span>

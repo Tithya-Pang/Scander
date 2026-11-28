@@ -4,7 +4,7 @@ import Icon from '../../components/common/Icon';
 import { DishThumb, StatusPill, TableTag, TypeTag } from '../../components/kitchen/KitchenTags';
 import { useKitchen } from '../../context/KitchenContext';
 import { getKitchenOrder, kitchenErrorMessage } from '../../services/kitchenService';
-import { dishCount, formatClock, formatDate, formatMoney, orderTotals, prepMinutes, TAX_RATE } from '../../data/kitchenOrders';
+import { dishCount, formatClock, formatDate, formatMoney, orderTotals, prepMinutes } from '../../data/kitchenOrders';
 
 function Timing({ icon, label, value }) {
   return <div className="k-timing"><span><Icon name={icon} size={20}/></span><div><small>{label}</small><strong>{value}</strong></div></div>;
@@ -87,7 +87,7 @@ export default function KitchenOrderDetails() {
       </table></div>
       <dl className="k-receipt">
         <div><dt>Subtotal <span>({dishes} {dishes === 1 ? 'item' : 'items'})</span></dt><dd>{formatMoney(subtotal)}</dd></div>
-        <div><dt>Tax ({Math.round(TAX_RATE * 100)}%)</dt><dd>{formatMoney(tax)}</dd></div>
+        <div><dt>Tax</dt><dd>{formatMoney(tax)}</dd></div>
         <div className="k-receipt-total"><dt>Total</dt><dd>{formatMoney(total)}</dd></div>
       </dl>
     </div>

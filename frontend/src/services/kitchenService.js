@@ -77,6 +77,8 @@ export function toKitchenOrder(order) {
     table: order.table_number ?? order.table_id,
     type: 'dine-in',
     note: order.customer_note || '',
+    subtotalAmount: order.subtotal_amount == null ? null : Number(order.subtotal_amount),
+    taxAmount: order.tax_amount == null ? null : Number(order.tax_amount),
     totalAmount:
       order.total_amount != null ? Number(order.total_amount) : null,
     receivedAt,

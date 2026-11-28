@@ -5,6 +5,7 @@ export function validateOrder(body) {
     throw orderError(400, 'Scan a valid table QR code before placing your order.');
   }
   if (!Array.isArray(body.items) || !body.items.length || body.items.length > 50) throw orderError(400, 'Order must contain between 1 and 50 different items.');
+  if (body.quoteTaxRate != null && (typeof body.quoteTaxRate !== 'number' || !Number.isFinite(body.quoteTaxRate) || body.quoteTaxRate < 0 || body.quoteTaxRate > 100)) throw orderError(400, 'Invalid quoted tax rate.');
   const ids = new Set();
   const items = body.items.map(item => {
     if (!Number.isSafeInteger(item?.itemId) || item.itemId < 1 || ids.has(item.itemId)
@@ -13,7 +14,7 @@ export function validateOrder(body) {
       throw orderError(400, 'Each item needs a unique ID, a quantity of 1–20, and a valid displayed price.');
     }
     ids.add(item.itemId);
-    return { item_id: item.itemId, quantity: item.quantity, price_cents: item.priceCents };
+    return { item_id: item.itemId, quantity: item.quantity, price_cents: item.priceCents, ...(body.quoteTaxRate == null ? {} : { quoted_tax_rate: body.quoteTaxRate }) };
   }).sort((a, b) => a.item_id - b.item_id);
   if (body.instructions != null && (typeof body.instructions !== 'string' || body.instructions.length > 500)) throw orderError(400, 'Kitchen instructions must be 500 characters or fewer.');
   return { tableToken: body.tableToken.toLowerCase(), requestId: body.requestId.toLowerCase(),

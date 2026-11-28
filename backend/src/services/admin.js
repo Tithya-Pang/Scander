@@ -148,7 +148,7 @@ export const getAdminOrders = async (
   let query = adminSupabase
     .from("customer_order")
     .select(
-      "order_id, order_number, restaurant_id, table_id, status, total_amount, customer_note, ordered_at, completed_at",
+      "order_id, order_number, restaurant_id, table_id, status, total_amount, subtotal_amount, tax_amount, customer_note, ordered_at, completed_at",
       { count: "exact" }
     )
     .eq("restaurant_id", restaurantId);
@@ -186,7 +186,7 @@ export const getAdminOrderById = async (
     await adminSupabase
       .from("customer_order")
       .select(
-        "order_id, order_number, restaurant_id, table_id, status, total_amount, customer_note, ordered_at, completed_at"
+        "order_id, order_number, restaurant_id, table_id, status, total_amount, subtotal_amount, tax_amount, customer_note, ordered_at, completed_at"
       )
       .eq("restaurant_id", restaurantId)
       .eq("order_id", orderId)
@@ -266,7 +266,7 @@ export const getDashboardStatistics = async (restaurantId) => {
   for (let from = 0; ; from += batchSize) {
     const { data, error } = await adminSupabase
       .from("customer_order")
-      .select("order_id, status, total_amount, ordered_at")
+      .select("order_id, status, total_amount, subtotal_amount, tax_amount, ordered_at")
       .eq("restaurant_id", restaurantId)
       .gte("ordered_at", startOfToday)
       .lt("ordered_at", startOfTomorrow)

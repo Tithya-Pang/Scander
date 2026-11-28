@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from "react-router-dom";
 export default function About() {
 const { restaurantName } = useOutletContext();
- return <main><div className="gg-container gg-page-heading"><span className="gg-kicker">ABOUT {restaurantName.toUpperCase()}</span><h1>Made for our restaurant.<br/><em>Built around our team.</em></h1><p>Scander supports the ordering and management workflow at {restaurant.name}.</p></div>
+ return <main><div className="gg-container gg-page-heading"><span className="gg-kicker">ABOUT {restaurantName.toUpperCase()}</span><h1>Made for our restaurant.<br/><em>Built around our team.</em></h1><p>Scander supports the ordering and management workflow at {restaurantName}.</p></div>
         <section className="gg-section gg-about" id="about">
           <div className="gg-container gg-about-grid">
             <div className="gg-about-visual">

@@ -1,6 +1,14 @@
+import PasswordSettings from '../../components/common/PasswordSettings';
+import BusinessSettings from '../../components/admin/BusinessSettings';
+import StaffManagement from '../../components/admin/StaffManagement';
 
 import { useEffect, useState } from 'react';
 import Icon from '../../components/common/Icon';
+
+import {
+  fetchStaffProfile,
+  saveStaffProfile
+} from '../../services/authService';
 
 import {
   fetchRestaurantSettings,
@@ -14,8 +22,7 @@ const defaultSettings = {
   email: 'contact@gathergrounds.com',
   phone: '',
   address: '',
-  currency: 'USD',
-  density: 'comfortable'
+  theme: 'light'
 };
 
 function loadSettings() {
@@ -23,7 +30,7 @@ function loadSettings() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-      return { ...defaultSettings, ...saved };
+      return { ...defaultSettings, theme: ['light', 'dark', 'auto'].includes(saved.theme) ? saved.theme : 'light' };
     }
   } catch {
     // Use defaults when browser storage is unavailable.
@@ -57,6 +64,12 @@ export default function AdminSettings() {
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
+  const [profile, setProfile] = useState(null);
+  const [fullName, setFullName] = useState('');
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState('');
+
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
 
   useEffect(() => {
@@ -87,6 +100,54 @@ export default function AdminSettings() {
 
   loadRestaurantSettings();
 }, []);
+
+useEffect(() => {
+  async function loadProfile() {
+    try {
+      setProfileLoading(true);
+
+      const user = await fetchStaffProfile();
+
+      setProfile(user);
+      setFullName(user.full_name ?? '');
+    } catch (error) {
+      setProfileMessage(
+        error.message || 'Failed to load profile.'
+      );
+    } finally {
+      setProfileLoading(false);
+    }
+  }
+
+  loadProfile();
+}, []);
+
+async function handleProfileSave() {
+  if (profileLoading || profileSaving || !profile) return;
+
+  if (!fullName.trim()) {
+    setProfileMessage('Full name is required.');
+    return;
+  }
+
+  try {
+    setProfileSaving(true);
+    setProfileMessage('');
+
+    const updated = await saveStaffProfile(fullName.trim());
+
+    setProfile(updated);
+    setFullName(updated.full_name);
+
+    setProfileMessage('Profile updated successfully.');
+  } catch (error) {
+    setProfileMessage(
+      error.message || 'Failed to update profile.'
+    );
+  } finally {
+    setProfileSaving(false);
+  }
+}
 
   function updateField(name, value) {
     if (loading || saving || loadError) return;
@@ -142,8 +203,7 @@ export default function AdminSettings() {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          currency: updated.currency,
-          density: updated.density
+          theme: updated.theme
         })
       );
     } catch {
@@ -151,11 +211,7 @@ export default function AdminSettings() {
       return;
     }
 
-    document.querySelector('.admin-shell')?.setAttribute(
-      'data-density',
-      updated.density
-    );
-
+    window.dispatchEvent(new Event('admin-preferences-updated'));
     setMessage('Settings saved successfully.');
   } catch (error) {
     setMessage(error.message || 'Failed to save settings.');
@@ -242,18 +298,7 @@ export default function AdminSettings() {
               />
             </label>
 
-            <label>
-              Display Currency
-              <select
-                value={draft.currency}
-                onChange={event =>
-                  updateField('currency', event.target.value)
-                }
-              >
-                <option value="USD">USD — US Dollar</option>
-                <option value="KHR">KHR — Cambodian Riel</option>
-              </select>
-            </label>
+
 
             <label className="a-settings-full">
               Restaurant Address
@@ -271,65 +316,45 @@ export default function AdminSettings() {
 
           <p className="a-settings-note">
             Restaurant information is saved to the database.
-            Display currency is currently a local preference.
-            Changes are not yet reflected on the customer-facing website.
+            The restaurant name and selected contact details are reflected
+            on the public website. Currency and tax are managed in Business settings.
           </p>
         </SettingsSection>
 
         <SettingsSection
           icon="palette"
-          title="Display Preferences"
-          description="Adjust the spacing of Admin tables."
+          title="Display Appearance"
+          description="Adjust the screen theme for your workspace."
         >
-          <div className="a-settings-choice-group">
-            <label
-              className={`a-settings-choice ${
-                draft.density === 'comfortable' ? 'selected' : ''
-              }`}
-            >
-              <input
-                type="radio"
-                name="density"
-                value="comfortable"
-                checked={draft.density === 'comfortable'}
-                onChange={() =>
-                  updateField('density', 'comfortable')
-                }
-              />
-
-              <span>
-                <strong>Comfortable</strong>
-                <small>More space between rows, easier to read.</small>
-              </span>
-            </label>
-
-            <label
-              className={`a-settings-choice ${
-                draft.density === 'compact' ? 'selected' : ''
-              }`}
-            >
-              <input
-                type="radio"
-                name="density"
-                value="compact"
-                checked={draft.density === 'compact'}
-                onChange={() =>
-                  updateField('density', 'compact')
-                }
-              />
-
-              <span>
-                <strong>Compact</strong>
-                <small>Show more table rows on the screen.</small>
-              </span>
-            </label>
+          <div className="a-theme-block">
+            <h3>Theme Mode</h3>
+            <p>Switch between light or dark theme. Auto follows the device setting.</p>
+            <div className="a-theme-segmented" role="group" aria-label="Theme mode">
+              {[
+                ['light', 'sun', 'Light'],
+                ['dark', 'moon', 'Dark'],
+                ['auto', 'monitor', 'Auto']
+              ].map(([value, icon, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={draft.theme === value}
+                  className={draft.theme === value ? 'active' : ''}
+                  disabled={loading || saving || loadError}
+                  onClick={() => updateField('theme', value)}
+                >
+                  <Icon name={icon} size={18} />
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </SettingsSection>
 
         <SettingsSection
           icon="user"
           title="Administrator Account"
-          description="Authentication will be managed by the backend."
+          description="Manage your personal account information."
         >
           <div className="a-settings-account">
             <span className="a-settings-avatar">
@@ -337,19 +362,88 @@ export default function AdminSettings() {
             </span>
 
             <div>
-              <strong>Restaurant Administrator</strong>
-              <p>Role: Admin · Demonstration account</p>
+              <strong>
+                {profileLoading
+                  ? 'Loading profile...'
+                  : profile?.full_name || 'Administrator'}
+              </strong>
+
+              <p>Role: {profile?.role || 'Unavailable'}</p>
             </div>
 
             <span className="a-settings-account-badge">
-              Preview only
+              {profileLoading
+                ? 'Loading'
+                : profile
+                  ? 'Active account'
+                  : 'Unavailable'}
             </span>
           </div>
 
+          <div className="a-settings-fields">
+            <label>
+              Full Name
+              <input
+                type="text"
+                value={fullName}
+                onChange={event => {
+                  setFullName(event.target.value);
+                  setProfileMessage('');
+                }}
+                disabled={
+                  profileLoading || profileSaving || !profile
+                }
+                maxLength={100}
+              />
+            </label>
+
+            <label>
+              Login Email
+              <input
+                type="email"
+                value={profile?.email || ''}
+                readOnly
+              />
+            </label>
+
+            <label>
+              Account Role
+              <input
+                type="text"
+                value={profile?.role || ''}
+                readOnly
+              />
+            </label>
+          </div>
+
           <p className="a-settings-note">
-            User accounts, passwords and permissions are not editable
-            here yet. The backend will manage authenticated staff.
+            You can update your full name. Your login email
+            and account role cannot be changed here.
           </p>
+
+          <div className="a-settings-buttons">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleProfileSave}
+              disabled={
+                profileLoading ||
+                profileSaving ||
+                !profile ||
+                !fullName.trim() ||
+                fullName.trim() === profile?.full_name
+              }
+            >
+              <Icon name="check" size={18} />
+              {profileSaving ? 'Saving...' : 'Save Profile'}
+            </button>
+          </div>
+
+          {profileMessage && (
+            <p className="a-settings-note" role="status">
+              {profileMessage}
+            </p>
+          )}
         </SettingsSection>
 
         <footer className="a-settings-save-bar">
@@ -388,6 +482,9 @@ export default function AdminSettings() {
           </div>
         </footer>
       </form>
+      <BusinessSettings />
+      <StaffManagement />
+      <PasswordSettings />
     </section>
   );
 }

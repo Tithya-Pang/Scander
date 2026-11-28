@@ -271,11 +271,6 @@ export default function AdminDashboard() {
             An overview of your restaurant's operations and performance.
           </p>
         </div>
-
-        {/* <span className="a-dashboard-demo">
-            <Icon name="clock" size={16} />
-            Live order statistics · Other sections in preview
-        </span> */}
       </header>
 
       {error && (

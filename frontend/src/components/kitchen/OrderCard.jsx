@@ -34,7 +34,7 @@ export default function OrderCard({ order, stage }) {
   const pending = Boolean(busy[order.id]);
   const [partialPickup, setPartialPickup] = useState(false);
   const elapsed = minutesBetween(order.receivedAt, now);
-  const rush = settings.rushAlerts && elapsed >= RUSH_THRESHOLD_MINUTES;
+  const rush = settings.rushAlerts && elapsed >= (settings.rushMinutes ?? RUSH_THRESHOLD_MINUTES);
   const counts = countByStatus(order);
   const total = order.items.length;
   const remaining = total - counts.served;
@@ -50,7 +50,7 @@ export default function OrderCard({ order, stage }) {
       <strong className="k-order-id">#{order.number}</strong>
       <TableTag table={order.table}/>
       <TypeTag type={order.type}/>
-      <span className="k-elapsed" title={rush ? `Waiting longer than ${RUSH_THRESHOLD_MINUTES} minutes` : 'Time since order was placed'}>
+      <span className="k-elapsed" title={rush ? `Waiting longer than ${settings.rushMinutes ?? RUSH_THRESHOLD_MINUTES} minutes` : 'Time since order was placed'}>
         <Icon name={rush ? 'alert' : 'clock'} size={16}/>{elapsed}m
       </span>
     </header>

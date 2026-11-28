@@ -1,3 +1,4 @@
+import settingsRoutes from "./routes/settings.js";
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
@@ -32,6 +33,8 @@ app.use("/auth", authRoutes);
 
 app.use("/kitchen", kitchenRoutes);
 app.use("/menu", menuRoutes);
+app.use("/admin/settings", settingsRoutes);
+app.use("/api/admin/settings", settingsRoutes);
 app.use("/admin", adminRoutes);
 app.use("/api/menu", menuRoutes);
 app.use("/api/orders", orderRoutes);

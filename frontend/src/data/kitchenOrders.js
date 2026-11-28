@@ -27,6 +27,12 @@ export const dishCount = order => order.items.reduce((sum, item) => sum + item.q
 
 export function orderTotals(order) {
   const subtotalCents = order.items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.qty, 0);
+  if (order.totalAmount != null || order.total_amount != null) {
+    const total = Number(order.totalAmount ?? order.total_amount);
+    const subtotal = Number(order.subtotalAmount ?? order.subtotal_amount ?? subtotalCents / 100);
+    const tax = Number(order.taxAmount ?? order.tax_amount ?? (total-subtotal).toFixed(2));
+    return {subtotal,tax,total};
+  }
   const taxCents = Math.round(subtotalCents * TAX_RATE);
   return { subtotal: subtotalCents / 100, tax: taxCents / 100, total: (subtotalCents + taxCents) / 100 };
 }

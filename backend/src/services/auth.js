@@ -66,3 +66,26 @@ export const loginStaff = async (email, password) => {
     },
   };
 };
+
+// ==========================================
+// UPDATE STAFF PROFILE
+// ==========================================
+
+export const updateStaffProfile = async (userId, fullName) => {
+  const { data, error } = await adminSupabase
+    .from("staff")
+    .update({
+      full_name: fullName,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("staff_id", userId)
+    .eq("is_active", true)
+    .select("staff_id, full_name, role, restaurant_id, is_active")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to update staff profile");
+  }
+
+  return data;
+};

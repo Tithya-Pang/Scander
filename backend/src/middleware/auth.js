@@ -33,7 +33,7 @@ export const authenticate = async (req, res, next) => {
     // Retrieve staff information from database
     const staff = await getStaffProfile(data.user.id);
 
-    if (!staff || !staff.is_active) {
+    if (!staff || !staff.is_active || !["ADMIN", "KITCHEN_STAFF"].includes(staff.role)) {
       return res.status(403).json({
         message: "Staff access denied",
       });

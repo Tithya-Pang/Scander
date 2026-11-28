@@ -4,6 +4,8 @@ import express from "express";
 import {
   login,
   getMe,
+  updateMe,
+  changePassword, logout,
 } from "../controllers/auth.js";
 
 import {
@@ -18,6 +20,9 @@ router.post("/login", login);
 
 // Get logged-in staff profile
 router.get("/me", authenticate, getMe);
+router.patch("/me", authenticate, updateMe);
+router.patch("/password", authenticate, changePassword);
+router.post("/logout", authenticate, logout);
 
 // Admin-only test
 router.get(
