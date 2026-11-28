@@ -570,3 +570,53 @@ export const getPopularDishes = async (restaurantId) => {
   // Return the top 5 items.
   return popularDishes.slice(0, 5);
 };
+
+// ==========================================
+// RESTAURANT SETTINGS SERVICE
+// ==========================================
+
+const RESTAURANT_FIELDS = [
+  "restaurant_id",
+  "name",
+  "address",
+  "phone",
+  "email",
+  "logo_url",
+  "updated_at",
+].join(", ");
+
+// Get restaurant settings
+export const getRestaurantSettings = async (restaurantId) => {
+  const { data, error } = await adminSupabase
+    .from("restaurant")
+    .select(RESTAURANT_FIELDS)
+    .eq("restaurant_id", restaurantId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
+};
+
+// Update restaurant settings
+export const updateRestaurantSettings = async (
+  restaurantId,
+  input
+) => {
+  const { data, error } = await adminSupabase
+    .from("restaurant")
+    .update({
+      name: input.name,
+      address: input.address,
+      phone: input.phone,
+      email: input.email,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("restaurant_id", restaurantId)
+    .select(RESTAURANT_FIELDS)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
+};

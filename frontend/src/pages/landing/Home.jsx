@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { menuItems } from "../../data/menu";
 import "../../styles/home-expanded.css";
 
@@ -38,6 +38,7 @@ const orderingSteps = [
 ];
 
 export default function Home() {
+  const { restaurantName } = useOutletContext();
   return (
     <main className="gg-expanded-home">
       {/* 1. HERO SECTION */}
@@ -46,7 +47,7 @@ export default function Home() {
           <div className="gg-hero-copy">
             <div className="gg-overline">
               <span className="gg-overline-line" />
-              WELCOME TO GATHER GROUNDS
+              WELCOME TO {restaurantName.toUpperCase()}
             </div>
 
             <h1>
@@ -82,7 +83,7 @@ export default function Home() {
 
             <div className="gg-hero-foot">
               <span className="gg-small-dot" />
-              GATHER GROUNDS
+              {restaurantName.toUpperCase()}
               <span className="gg-foot-separator" />
               POWERED BY SCANDER
             </div>
@@ -91,13 +92,13 @@ export default function Home() {
           <div className="gg-hero-media">
             <img
               src="/images/menu/cappuccino.jpg"
-              alt="A cappuccino representing the Gather Grounds café experience"
+              alt={`A cappuccino representing the ${restaurantName} café experience`}
             />
 
             <div className="gg-hero-image-shade" />
 
             <div className="gg-photo-caption">
-              <span>THE GATHER GROUNDS EXPERIENCE</span>
+              <span>THE {restaurantName.toUpperCase()} EXPERIENCE</span>
               <strong>
                 A little pause.
                 <br />
@@ -156,7 +157,7 @@ export default function Home() {
             </h2>
 
             <p>
-              At Gather Grounds, we believe that
+              At {restaurantName}, we believe that
               great food is even better when shared
               with good company.
             </p>
@@ -191,7 +192,7 @@ export default function Home() {
           <div className="ggh-section-heading">
             <div>
               <span className="gg-kicker">
-                A TASTE OF GATHER GROUNDS
+                A TASTE OF {restaurantName.toUpperCase()}
               </span>
 
               <h2>
@@ -289,7 +290,7 @@ export default function Home() {
             </h2>
 
             <p>
-              With Scander, ordering at Gather Grounds
+              With Scander, ordering at {restaurantName}
               is simple. Just scan the QR code at
               your table and let us take care of the rest.
             </p>
@@ -323,7 +324,7 @@ export default function Home() {
                 <strong>No app download required.</strong>
                 <br />
                 Scan, browse, and order from your phone
-                when dining at Gather Grounds.
+                when dining at {restaurantName}.
               </p>
             </div>
 

@@ -2,6 +2,11 @@
 import { useEffect, useState } from 'react';
 import Icon from '../../components/common/Icon';
 
+import {
+  fetchRestaurantSettings,
+  saveRestaurantSettings
+} from '../../services/adminSettingsService';
+
 const STORAGE_KEY = 'scander.admin.settings.v1';
 
 const defaultSettings = {
@@ -48,10 +53,44 @@ export default function AdminSettings() {
   const [saved, setSaved] = useState(loadSettings);
   const [draft, setDraft] = useState(saved);
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
 
+  useEffect(() => {
+  async function loadRestaurantSettings() {
+    try {
+      setLoading(true);
+      setLoadError(false);
+
+      const restaurant = await fetchRestaurantSettings();
+
+      const settings = {
+        ...loadSettings(),
+        restaurantName: restaurant.name ?? '',
+        email: restaurant.email ?? '',
+        phone: restaurant.phone ?? '',
+        address: restaurant.address ?? ''
+      };
+
+      setSaved(settings);
+      setDraft(settings);
+    } catch (error) {
+      setLoadError(true);
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  loadRestaurantSettings();
+}, []);
+
   function updateField(name, value) {
+    if (loading || saving || loadError) return;
+
     setDraft(previous => ({
       ...previous,
       [name]: value
@@ -59,39 +98,71 @@ export default function AdminSettings() {
     setMessage('');
   }
 
-  function handleSave(event) {
-    event.preventDefault();
+  async function handleSave(event) {
+  event.preventDefault();
 
-    const cleaned = {
-      ...draft,
-      restaurantName: draft.restaurantName.trim(),
-      email: draft.email.trim(),
-      phone: draft.phone.trim(),
-      address: draft.address.trim()
+  if (loading || saving || loadError) return;
+
+  const cleaned = {
+    ...draft,
+    restaurantName: draft.restaurantName.trim(),
+    email: draft.email.trim(),
+    phone: draft.phone.trim(),
+    address: draft.address.trim()
+  };
+
+  if (!cleaned.restaurantName) {
+    setMessage('Restaurant name is required.');
+    return;
+  }
+
+  try {
+    setSaving(true);
+    setMessage('');
+
+    const restaurant = await saveRestaurantSettings({
+      name: cleaned.restaurantName,
+      email: cleaned.email || null,
+      phone: cleaned.phone || null,
+      address: cleaned.address || null
+    });
+
+    const updated = {
+      ...cleaned,
+      restaurantName: restaurant.name ?? '',
+      email: restaurant.email ?? '',
+      phone: restaurant.phone ?? '',
+      address: restaurant.address ?? ''
     };
 
-    if (!cleaned.restaurantName) {
-      setMessage('Restaurant name is required.');
-      return;
-    }
+    setSaved(updated);
+    setDraft(updated);
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          currency: updated.currency,
+          density: updated.density
+        })
+      );
     } catch {
-      setMessage('Could not save. Browser storage may be unavailable.');
+      setMessage('Restaurant saved, but display preferences could not be saved.');
       return;
     }
-
-    setSaved(cleaned);
-    setDraft(cleaned);
 
     document.querySelector('.admin-shell')?.setAttribute(
       'data-density',
-      cleaned.density
+      updated.density
     );
 
-    setMessage('Settings saved in this browser.');
+    setMessage('Settings saved successfully.');
+  } catch (error) {
+    setMessage(error.message || 'Failed to save settings.');
+  } finally {
+    setSaving(false);
   }
+}
 
   function discardChanges() {
     setDraft({ ...saved });
@@ -117,7 +188,11 @@ export default function AdminSettings() {
 
         <span className="a-settings-demo">
           <Icon name="file" size={16} />
-          Saved on this browser
+          {loading
+            ? 'Loading settings...'
+            : loadError
+              ? 'Connection failed'
+              : 'Connected to database'}
         </span>
       </header>
 
@@ -195,8 +270,9 @@ export default function AdminSettings() {
           </div>
 
           <p className="a-settings-note">
-            These details are saved locally for now. They are not yet
-            published to the customer-facing menu.
+            Restaurant information is saved to the database.
+            Display currency is currently a local preference.
+            Changes are not yet reflected on the customer-facing website.
           </p>
         </SettingsSection>
 
@@ -295,7 +371,7 @@ export default function AdminSettings() {
             <button
               type="button"
               className="btn btn-outline"
-              disabled={!dirty}
+              disabled={!dirty || loading || saving || loadError}
               onClick={discardChanges}
             >
               Discard
@@ -304,10 +380,10 @@ export default function AdminSettings() {
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={!dirty}
+              disabled={!dirty || loading || saving || loadError}
             >
               <Icon name="check" size={18} />
-              Save Changes
+              {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </footer>

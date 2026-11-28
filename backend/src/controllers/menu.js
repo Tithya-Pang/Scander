@@ -10,6 +10,7 @@ import {
   updateMenuItem,
   changeMenuItemAvailability,
   deleteMenuItem,
+  getPublicRestaurantInfo,
 } from "../services/menu.js";
 
 // ===================================
@@ -661,3 +662,39 @@ export async function getMenu(req, res) {
     return res.status(503).json({ message: "Menu is temporarily unavailable. Please try again." });
   }
 }
+
+export const getRestaurantInfo = async (req, res) => {
+  const restaurantId = parseId(req.params.restaurantId);
+
+  if (!restaurantId) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid restaurant ID",
+    });
+  }
+
+  try {
+    const restaurant = await getPublicRestaurantInfo(
+      restaurantId
+    );
+
+    if (!restaurant) {
+      return res.status(404).json({
+        success: false,
+        message: "Restaurant not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: restaurant,
+    });
+  } catch (error) {
+    console.error("Restaurant Info Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve restaurant information",
+    });
+  }
+};

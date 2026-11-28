@@ -1,5 +1,5 @@
 
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import "../../styles/guide.css";
 
 const customerSteps = [
@@ -104,13 +104,14 @@ const kitchenSteps = [
 ];
 
 export default function HowItWorks() {
+  const { restaurantName } = useOutletContext();
   return (
     <main className="gg-guide">
       {/* INTRODUCTION */}
       <section className="gg-guide-hero">
         <div className="gg-container">
           <span className="gg-guide-kicker">
-            GATHER GROUNDS / GUIDE
+            {restaurantName.toUpperCase()} / GUIDE
           </span>
 
           <h1>
@@ -355,7 +356,7 @@ export default function HowItWorks() {
 
             <p>
               Scander connects customer ordering and
-              kitchen operations, helping Gather Grounds
+              kitchen operations, helping {restaurantName}
               deliver a smoother dining experience.
             </p>
           </div>
@@ -367,7 +368,7 @@ export default function HowItWorks() {
         <div className="gg-container">
           <div className="gg-guide-cta-panel">
             <div>
-              <span>FOR GATHER GROUNDS STAFF</span>
+              <span>FOR {restaurantName.toUpperCase()} STAFF</span>
 
               <h2>Ready for your shift?</h2>
 

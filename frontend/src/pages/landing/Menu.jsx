@@ -1,12 +1,13 @@
 
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { categories, menuItems, filterMenu } from "../../data/menu";
 import "../../styles/public-pages.css";
 
 export default function Menu() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
-
+   const { restaurantName } = useOutletContext();
   const visibleItems = filterMenu(
     menuItems,
     category,
@@ -18,7 +19,7 @@ export default function Menu() {
       {/* Page introduction */}
       <section className="gg-container gg-menu-intro">
         <span className="gg-kicker">
-          GATHER GROUNDS / OUR MENU
+          {restaurantName.toUpperCase()} / OUR MENU
         </span>
 
         <h1>
@@ -30,7 +31,7 @@ export default function Menu() {
         <p>
           Discover our selection of coffee, drinks, meals,
           and sweet treats. Browse our menu before visiting
-          Gather Grounds.
+          {restaurantName}.
         </p>
       </section>
 
@@ -146,13 +147,13 @@ export default function Menu() {
         <div className="gg-container gg-menu-notice-inner">
           <div>
             <span className="gg-kicker">
-              DINING AT GATHER GROUNDS
+              DINING AT {restaurantName.toUpperCase()}
             </span>
 
             <h2>Ready to enjoy your meal?</h2>
 
             <p>
-              Visit Gather Grounds and scan the QR code
+              Visit {restaurantName} and scan the QR code
               at your table to place your order directly
               through Scander.
             </p>
