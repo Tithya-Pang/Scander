@@ -30,7 +30,7 @@ export default function Menu() {
 
         <p>
           Discover our selection of coffee, drinks, meals,
-          and sweet treats. Browse our menu before visiting
+          and sweet treats. Browse our menu before visiting{" "}
           {restaurantName}.
         </p>
       </section>

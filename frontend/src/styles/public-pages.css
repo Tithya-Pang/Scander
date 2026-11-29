@@ -826,3 +826,13 @@
   }
 }
 
+
+/* Center only the public Menu and Contact page introductions. */
+.gg-home .gg-menu-intro,
+.gg-home .gg-contact-heading {
+  text-align: center;
+}
+.gg-home .gg-menu-intro > p,
+.gg-home .gg-contact-heading > p {
+  margin-inline: auto;
+}

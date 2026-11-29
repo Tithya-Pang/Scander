@@ -128,7 +128,7 @@ export default function Contact() {
 
         <p>
           Have a question or planning your next visit?
-          Reach out to us or find a {restaurantName}
+          Reach out to us or find a {restaurantName}{" "}
           location near you.
         </p>
       </section>
