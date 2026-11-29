@@ -1,3 +1,4 @@
+import Icon from '../common/Icon';
 import { useEffect, useState } from 'react';
 
 import {
@@ -109,12 +110,15 @@ export default function StaffManagement() {
   return (
     <section className="card a-settings-section">
 
-      <h2>Staff management</h2>
-
-      <p>
-        Create and manage kitchen accounts for this restaurant.
-        Administrator accounts are protected from changes here.
-      </p>
+      <header className="a-settings-section-head">
+        <span className="a-settings-section-icon">
+          <Icon name="user" size={22} />
+        </span>
+        <div>
+          <h2>Staff Management</h2>
+          <p>Create and manage kitchen accounts for this restaurant. Administrator accounts are protected from changes here.</p>
+        </div>
+      </header>
 
 
       {loaded && (

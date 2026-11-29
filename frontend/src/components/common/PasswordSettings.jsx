@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -113,12 +114,26 @@ export default function PasswordSettings({ kitchen = false }) {
           </div>
         </dialog>
       )}
-      <h2>Change Password</h2>
-
-      <p>
-        Verify your current password.
-        You will need to sign in again after changing it.
-      </p>
+      {kitchen ? (
+        <>
+          <h2>Change Password</h2>
+    
+          <p>
+            Verify your current password.
+            You will need to sign in again after changing it.
+          </p>
+        </>
+      ) : (
+        <header className="a-settings-section-head">
+          <span className="a-settings-section-icon">
+            <Icon name="lock" size={22} />
+          </span>
+          <div>
+            <h2>Change Password</h2>
+            <p>Verify your current password. You will need to sign in again after changing it.</p>
+          </div>
+        </header>
+      )}
 
 
       <div className="sc-settings-fields">

@@ -1,3 +1,4 @@
+import Icon from '../common/Icon';
 import { useEffect, useState } from 'react';
 
 import {
@@ -69,12 +70,15 @@ export default function BusinessSettings() {
   return (
     <section className="card a-settings-section">
 
-      <h2>Business & ordering settings</h2>
-
-      <p>
-        Daily hours use Cambodia time.
-        Menu prices and stored order totals remain in USD.
-      </p>
+      <header className="a-settings-section-head">
+        <span className="a-settings-section-icon">
+          <Icon name="settings" size={22} />
+        </span>
+        <div>
+          <h2>Business & Ordering Settings</h2>
+          <p>Daily hours use Cambodia time. Menu prices and stored order totals remain in USD.</p>
+        </div>
+      </header>
 
       {draft && (
         <form
