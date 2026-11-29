@@ -26,6 +26,8 @@ import {
   editAdminRestaurantSettings,
 } from "../controllers/admin.js";
 
+import { getSalesReport } from "../controllers/salesReport.js";
+
 const router = express.Router();
 
 // ==========================================
@@ -74,6 +76,8 @@ router.get("/orders", getAllAdminOrders);
 
 // Get one order with its items
 router.get("/orders/:id", getAdminOrderDetails);
+
+router.get("/reports/sales", getSalesReport);
 
 router.get("/dashboard/stats", getAdminDashboardStats);
 

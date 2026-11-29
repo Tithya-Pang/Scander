@@ -49,7 +49,7 @@
    -------------------------------------------- */
 
 .ggh-about {
-  padding: 115px 0;
+  padding: 64px 0;
   background: #fffefa;
 }
 
@@ -57,7 +57,7 @@
   display: grid;
   grid-template-columns: 0.96fr 1.04fr;
   align-items: center;
-  gap: clamp(45px, 8vw, 120px);
+  gap: clamp(32px, 5vw, 72px);
 }
 
 .ggh-about-image {
@@ -120,7 +120,7 @@
 
 .ggh-featured {
   background: #f4f5ef;
-  padding: 105px 0 115px;
+  padding: 60px 0 64px;
 }
 
 .ggh-section-heading {
@@ -128,7 +128,7 @@
   align-items: end;
   justify-content: space-between;
   gap: 35px;
-  margin-bottom: 45px;
+  margin-bottom: 30px;
 }
 
 .ggh-section-heading h2 {
@@ -250,13 +250,13 @@
    -------------------------------------------- */
 
 .ggh-ordering {
-  padding: 110px 0;
+  padding: 64px 0;
   background: #fffefa;
 }
 
 .ggh-ordering-header {
   max-width: 670px;
-  margin: 0 auto 65px;
+  margin: 0 auto 36px;
   text-align: center;
 }
 
@@ -319,8 +319,8 @@
   justify-content: space-between;
   gap: 35px;
   border-top: 1px solid #e0e5dc;
-  margin-top: 65px;
-  padding-top: 32px;
+  margin-top: 36px;
+  padding-top: 24px;
 }
 
 .ggh-qr-note {
@@ -358,13 +358,13 @@
 
 .ggh-visit {
   background: #f7f5ef;
-  padding: 90px 0 110px;
+  padding: 28px 0 32px;
 }
 
 .ggh-visit-panel {
   position: relative;
-  min-height: 370px;
-  padding: 70px 75px;
+  min-height: 0;
+  padding: 48px 60px;
   overflow: hidden;
   background:
     radial-gradient(
@@ -388,9 +388,9 @@
   letter-spacing: 2px;
 }
 
-.ggh-visit h2 {
+.gg-home .ggh-visit h2 {
   color: white;
-  margin: 21px 0;
+  margin: 16px 0;
 }
 
 .ggh-visit p {
@@ -459,7 +459,7 @@
   }
 
   .ggh-visit-panel {
-    padding: 55px;
+    padding: 40px 44px;
   }
 }
 
@@ -469,12 +469,12 @@
 
 @media (max-width: 700px) {
   .ggh-about {
-    padding: 70px 0;
+    padding: 44px 0;
   }
 
   .ggh-about-grid {
     grid-template-columns: 1fr;
-    gap: 65px;
+    gap: 42px;
   }
 
   .ggh-about-image {
@@ -493,7 +493,7 @@
   }
 
   .ggh-featured {
-    padding: 75px 0;
+    padding: 44px 0;
   }
 
   .ggh-section-heading {
@@ -528,11 +528,11 @@
   }
 
   .ggh-ordering {
-    padding: 75px 0;
+    padding: 44px 0;
   }
 
   .ggh-ordering-header {
-    margin-bottom: 45px;
+    margin-bottom: 30px;
   }
 
   .ggh-steps {
@@ -547,15 +547,15 @@
   .ggh-ordering-footer {
     flex-direction: column;
     align-items: flex-start;
-    margin-top: 45px;
+    margin-top: 30px;
   }
 
   .ggh-visit {
-    padding: 60px 0 75px;
+    padding: 20px 0 24px;
   }
 
   .ggh-visit-panel {
-    padding: 45px 28px;
+    padding: 30px 24px;
     min-height: 0;
   }
 
@@ -586,3 +586,5 @@
     transition: none;
   }
 }
+
+

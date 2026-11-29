@@ -1,15 +1,30 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '../../components/common/Icon';
-import { useAdminMenu } from '../../context/AdminMenuContext';
-import {
-  demoPayments,
-  getDemoPaymentTotal
-} from '../../data/demoPayments';
+import { getSalesRecords } from '../../services/adminReportService';
 
 const money = value => `$${value.toFixed(2)}`;
-
-const DEMO_END_DATE = '2026-10-24';
+const dateFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Phnom_Penh', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+function localDate(value = new Date()) {
+  const parts = Object.fromEntries(dateFormat.formatToParts(new Date(value)).map(p => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+const getPaymentTotal = sale => sale.amount;
+const methodNames = { CARD: 'Card (demo)', COUNTER: 'Pay at counter' };
+function toSale(order) {
+  return {
+    orderId: order.order_number, date: localDate(order.paid_at),
+    table: order.restaurant_table?.table_number ?? `Table ID ${order.table_id}`,
+    method: methodNames[order.payment_method] || order.payment_method,
+    status: 'Paid', amount: Number(order.total_amount),
+    items: (order.order_item ?? []).map(item => ({
+      id: item.item_id, name: item.item_name, quantity: Number(item.quantity),
+      price: Number(item.unit_price), image: item.menu_item?.image_url
+    }))
+  };
+}
 
 function previousDates(endDate, days) {
   const dates = [];
@@ -42,15 +57,14 @@ function SummaryCard({ label, value, hint, icon, tone }) {
   );
 }
 
-function DailyRevenueChart({ sales }) {
-  const dates = previousDates(DEMO_END_DATE, 7);
+function DailyRevenueChart({ sales, dates }) {
 
   const chartData = dates.map(date => ({
     date,
     amount: sales
       .filter(sale => sale.date === date)
       .reduce((total, sale) =>
-        total + getDemoPaymentTotal(sale), 0
+        total + getPaymentTotal(sale), 0
       )
   }));
 
@@ -62,7 +76,7 @@ function DailyRevenueChart({ sales }) {
   return (
     <div
       className="a-report-chart"
-      aria-label="Seven-day sample revenue chart"
+      aria-label="Seven-day recorded revenue chart"
     >
       {chartData.map(entry => {
         const height = (entry.amount / maximum) * 100;
@@ -124,7 +138,7 @@ function downloadCSV(sales) {
     sale.table,
     sale.method || '',
     sale.status,
-    getDemoPaymentTotal(sale).toFixed(2)
+    getPaymentTotal(sale).toFixed(2)
   ]);
 
   // Escape CSV fields. Also prevent spreadsheet programs
@@ -151,7 +165,7 @@ function downloadCSV(sales) {
   const link = document.createElement('a');
 
   link.href = url;
-  link.download = 'scander-sales-demo.csv';
+  link.download = 'scander-sales.csv';
 
   document.body.appendChild(link);
   link.click();
@@ -161,16 +175,31 @@ function downloadCSV(sales) {
 }
 
 export default function Reports() {
-  const { items: menuItems } = useAdminMenu();
+  const [paidSales, setPaidSales] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    getSalesRecords(controller.signal).then(records => {
+      if (!controller.signal.aborted) {
+        setPaidSales(records.map(toSale).sort((a, b) => b.date.localeCompare(a.date)));
+      }
+    }).catch(err => {
+      if (!controller.signal.aborted) setError(err.message || 'Could not load sales.');
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [refresh]);
 
   const [methodFilter, setMethodFilter] = useState('All');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  // Only paid demonstration records count as sample sales.
-  const paidSales = demoPayments.filter(
-    payment => payment.status === 'Paid'
-  );
 
   const validDates = !startDate || !endDate || startDate <= endDate;
 
@@ -192,7 +221,7 @@ export default function Reports() {
 
   const revenueCents = filteredSales.reduce(
     (sum, sale) =>
-      sum + Math.round(getDemoPaymentTotal(sale) * 100),
+      sum + Math.round(getPaymentTotal(sale) * 100),
     0
   );
 
@@ -211,12 +240,12 @@ export default function Reports() {
   const averageOrder =
     totalOrders > 0 ? revenue / totalOrders : 0;
 
-  const paymentMethods = ['KHQR', 'Cash'].map(method => ({
+  const paymentMethods = [...new Set([...Object.values(methodNames), ...paidSales.map(sale => sale.method)])].map(method => ({
     name: method,
     amount: filteredSales
       .filter(sale => sale.method === method)
       .reduce(
-        (sum, sale) => sum + getDemoPaymentTotal(sale),
+        (sum, sale) => sum + getPaymentTotal(sale),
         0
       )
   }));
@@ -226,7 +255,9 @@ export default function Reports() {
 
   filteredSales.forEach(sale => {
     sale.items.forEach(item => {
-      const current = productTotals.get(item.name) || {
+      const current = productTotals.get(item.id) || {
+        id: item.id,
+        image: item.image,
         name: item.name,
         quantity: 0,
         revenue: 0
@@ -235,7 +266,7 @@ export default function Reports() {
       current.quantity += item.quantity;
       current.revenue += item.price * item.quantity;
 
-      productTotals.set(item.name, current);
+      productTotals.set(item.id, current);
     });
   });
 
@@ -250,6 +281,8 @@ export default function Reports() {
     ...popularItems.map(item => item.quantity)
   );
 
+  const chartDates = previousDates(endDate || localDate(), 7);
+
   function resetFilters() {
     setMethodFilter('All');
     setStartDate('');
@@ -263,7 +296,7 @@ export default function Reports() {
           <span className="eyebrow">RESTAURANT ANALYTICS</span>
           <h1>Sales Reports</h1>
           <p>
-            Understand sample revenue, payments, and bestselling dishes.
+            Review recorded paid orders, payment methods, and best-selling dishes.
           </p>
         </div>
 
@@ -271,7 +304,7 @@ export default function Reports() {
           type="button"
           className="btn btn-primary"
           onClick={() => downloadCSV(filteredSales)}
-          disabled={!filteredSales.length}
+          disabled={loading || !!error || !filteredSales.length}
         >
           <Icon name="download" size={18} />
           Export CSV
@@ -286,8 +319,7 @@ export default function Reports() {
             onChange={event => setMethodFilter(event.target.value)}
           >
             <option value="All">All Methods</option>
-            <option value="KHQR">KHQR</option>
-            <option value="Cash">Cash</option>
+            {paymentMethods.map(method => <option key={method.name} value={method.name}>{method.name}</option>)}
           </select>
         </label>
 
@@ -318,9 +350,11 @@ export default function Reports() {
           Reset
         </button>
 
-        <span className="a-reports-demo-label">
-          Demo records · Oct 24, 2026
-        </span>
+        <button type="button" className="a-reports-reset" disabled={loading}
+          onClick={() => setRefresh(value => value + 1)}>
+          <Icon name="refresh" size={17} /> Refresh
+        </button>
+        <span className="a-reports-demo-label">Card payments are simulated</span>
       </div>
 
       {!validDates && (
@@ -329,11 +363,14 @@ export default function Reports() {
         </p>
       )}
 
+      {loading ? <p role="status">Loading sales records...</p> : error ? (
+        <p className="a-reports-error" role="alert">{error} Use Refresh to retry.</p>
+      ) : <>
       <div className="a-report-stats">
         <SummaryCard
           label="Total Revenue"
           value={money(revenue)}
-          hint="Paid demo orders"
+          hint="Recorded paid orders (USD)"
           icon="file"
           tone="green"
         />
@@ -368,15 +405,14 @@ export default function Reports() {
           <div className="a-reports-panel-head">
             <div>
               <h2>Daily Revenue</h2>
-              <p>October 18–24 · Demonstration records</p>
+              <p>{chartDates[0]} – {chartDates.at(-1)} · Cambodia time</p>
             </div>
             <span className="a-reports-chart-key">Paid sales</span>
           </div>
 
-          <DailyRevenueChart sales={filteredSales} />
+          <DailyRevenueChart sales={filteredSales} dates={chartDates} />
           <p className="a-reports-chart-note">
-            This chart uses the fixed demo week, not the current week.
-            Only records from this seven-day period appear here.
+            Shows the seven days ending on the selected To date, or today. Other totals use all matching records.
           </p>
         </section>
 
@@ -399,7 +435,7 @@ export default function Reports() {
                 <div className="a-reports-track">
                   <span
                     className={
-                      method.name === 'Cash'
+                      method.name === 'Pay at counter'
                         ? 'is-amber'
                         : 'is-green'
                     }
@@ -427,24 +463,20 @@ export default function Reports() {
         <div className="a-reports-panel-head">
           <div>
             <h2>Best-Selling Menu Items</h2>
-            <p>Ranked by quantity sold in the demo transactions</p>
+            <p>Ranked by quantity in matching paid orders</p>
           </div>
         </div>
 
         {popularItems.length ? (
           <div className="a-reports-products">
             {popularItems.map((product, index) => {
-              const item = menuItems.find(
-                entry => entry.name === product.name
-              );
-
               return (
-                <div className="a-reports-product" key={product.name}>
+                <div className="a-reports-product" key={product.id}>
                   <span className="a-reports-rank">
                     {index + 1}
                   </span>
 
-                  <PopularImage item={item} />
+                  <PopularImage item={product} />
 
                   <div className="a-reports-product-info">
                     <strong>{product.name}</strong>
@@ -477,7 +509,7 @@ export default function Reports() {
             <p>{filteredSales.length} paid transactions</p>
           </div>
           <span className="a-reports-demo-label">
-            Sample records only
+            Recorded payments · USD
           </span>
         </div>
 
@@ -502,7 +534,7 @@ export default function Reports() {
                   <td>{sale.table}</td>
                   <td>
                     <span className={`a-report-method-pill ${
-                      sale.method === 'Cash'
+                      sale.method === 'Pay at counter'
                         ? 'is-cash'
                         : 'is-khqr'
                     }`}>
@@ -515,7 +547,7 @@ export default function Reports() {
                       0
                     )}
                   </td>
-                  <td><strong>{money(getDemoPaymentTotal(sale))}</strong></td>
+                  <td><strong>{money(getPaymentTotal(sale))}</strong></td>
                 </tr>
               ))}
 
@@ -530,6 +562,7 @@ export default function Reports() {
           </table>
         </div>
       </section>
+      </>}
     </section>
   );
 }

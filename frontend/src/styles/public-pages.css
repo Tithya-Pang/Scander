@@ -25,12 +25,12 @@
 }
 
 .gg-contact-heading {
-  padding-top: 95px;
-  padding-bottom: 70px;
+  padding-top: 52px;
+  padding-bottom: 36px;
 }
 
 .gg-contact-heading h1 {
-  font-size: clamp(50px, 6vw, 82px);
+  font-size: clamp(42px, 5.5vw, 70px);
 }
 
 .gg-contact-heading > p {
@@ -41,11 +41,11 @@
 /* CONTACT INTRO */
 
 .gg-contact-main {
-  padding-bottom: 110px;
+  padding-bottom: 56px;
 }
 
 .gg-contact-intro {
-  margin-bottom: 35px;
+  margin-bottom: 24px;
 }
 
 .gg-contact-intro h2 {
@@ -72,8 +72,8 @@
   background: #f8faf6;
   border: 1px solid #e0e7dd;
   border-radius: 12px;
-  padding: 32px 26px;
-  min-height: 290px;
+  padding: 24px 22px;
+  min-height: 250px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -88,7 +88,7 @@
   place-items: center;
   color: #315d48;
   font-size: 26px;
-  margin-bottom: 29px;
+  margin-bottom: 18px;
 }
 
 .gg-contact-card-label {
@@ -172,7 +172,7 @@
 
 .gg-branches-section {
   background: #f2f5ef;
-  padding: 105px 0;
+  padding: 56px 0;
 }
 
 .gg-branches-heading {
@@ -180,7 +180,7 @@
   align-items: end;
   justify-content: space-between;
   gap: 35px;
-  margin-bottom: 45px;
+  margin-bottom: 28px;
 }
 
 .gg-branches-heading h2 {
@@ -447,7 +447,7 @@
 /* CONTACT BOTTOM */
 
 .gg-contact-bottom {
-  padding: 95px 20px;
+  padding: 44px 20px;
   background: #e7efe5;
   text-align: center;
 }
@@ -480,12 +480,12 @@
 
 @media (max-width: 750px) {
   .gg-contact-heading {
-    padding-top: 65px;
-    padding-bottom: 50px;
+    padding-top: 32px;
+    padding-bottom: 24px;
   }
 
   .gg-contact-main {
-    padding-bottom: 75px;
+    padding-bottom: 36px;
   }
 
   .gg-contact-cards {
@@ -497,7 +497,7 @@
   }
 
   .gg-branches-section {
-    padding: 70px 0;
+    padding: 36px 0;
   }
 
   .gg-branches-heading {
@@ -535,7 +535,7 @@
   }
 
   .gg-contact-bottom {
-    padding: 70px 20px;
+    padding: 32px 20px;
   }
 }
 
@@ -560,18 +560,18 @@
 /* MENU HEADER */
 
 .gg-menu-intro {
-  padding-top: 90px;
-  padding-bottom: 65px;
+  padding-top: 52px;
+  padding-bottom: 36px;
 }
 
 .gg-menu-intro h1 {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(45px, 5.5vw, 76px);
+  font-size: clamp(40px, 5vw, 68px);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -2px;
   color: #203f33;
-  margin: 23px 0;
+  margin: 18px 0;
 }
 
 .gg-menu-intro h1 em {
@@ -589,7 +589,7 @@
 /* MENU SECTION */
 
 .gg-menu-section {
-  padding-bottom: 100px;
+  padding-bottom: 48px;
 }
 
 .gg-menu-toolbar {
@@ -597,7 +597,7 @@
   justify-content: space-between;
   align-items: end;
   gap: 25px;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .gg-menu-toolbar h2 {
@@ -630,7 +630,7 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 35px;
+  margin-bottom: 22px;
 }
 
 .gg-menu-filters button {
@@ -761,7 +761,7 @@
 
 .gg-menu-notice {
   background: #eaf0e8;
-  padding: 70px 0;
+  padding: 40px 0;
 }
 
 .gg-menu-notice-inner {
@@ -799,8 +799,8 @@
 
 @media (max-width: 650px) {
   .gg-menu-intro {
-    padding-top: 60px;
-    padding-bottom: 45px;
+    padding-top: 32px;
+    padding-bottom: 24px;
   }
 
   .gg-menu-toolbar {

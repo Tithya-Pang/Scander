@@ -43,14 +43,14 @@
 /* INTRODUCTION */
 
 .gg-guide-hero {
-  padding: 100px 0 95px;
+  padding: 52px 0 44px;
   text-align: center;
   background: #f4f6f0;
 }
 
 .gg-guide-hero h1 {
-  font-size: clamp(50px, 6vw, 82px);
-  margin: 25px 0;
+  font-size: clamp(42px, 5.5vw, 70px);
+  margin: 18px 0;
 }
 
 .gg-guide-hero > .gg-container > p {
@@ -66,7 +66,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 15px;
-  margin-top: 35px;
+  margin-top: 24px;
 }
 
 .gg-guide-shortcut {
@@ -99,7 +99,7 @@
   justify-content: space-between;
   align-items: end;
   gap: 40px;
-  margin-bottom: 45px;
+  margin-bottom: 28px;
 }
 
 .gg-guide-section-heading h2 {
@@ -118,7 +118,7 @@
 /* CUSTOMER GUIDE */
 
 .gg-guide-customers {
-  padding: 105px 0;
+  padding: 56px 0;
 }
 
 .gg-guide-steps {
@@ -132,7 +132,7 @@
   background: #fafbf8;
   border-radius: 10px;
   padding: 25px;
-  min-height: 255px;
+  min-height: 220px;
 }
 
 .gg-guide-step-top {
@@ -208,7 +208,7 @@
 
 .gg-guide-staff {
   background: #f4f6f0;
-  padding: 110px 0;
+  padding: 56px 0;
 }
 
 .gg-guide-role {
@@ -223,7 +223,7 @@
   display: flex;
   gap: 17px;
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 22px;
 }
 
 .gg-guide-role-icon {
@@ -386,7 +386,7 @@
 /* CONNECTED WORKFLOW */
 
 .gg-guide-connected {
-  padding: 105px 0;
+  padding: 56px 0;
   background: #fffefa;
   text-align: center;
 }
@@ -446,14 +446,14 @@
 /* STAFF LOGIN CTA */
 
 .gg-guide-cta {
-  padding: 65px 0 100px;
+  padding: 28px 0 36px;
 }
 
 .gg-guide-cta-panel {
   background: #203f33;
   border-radius: 12px;
   color: white;
-  padding: 55px;
+  padding: 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -510,7 +510,7 @@
   .gg-guide-customers,
   .gg-guide-staff,
   .gg-guide-connected {
-    padding: 65px 0;
+    padding: 36px 0;
   }
 
   .gg-guide-section-heading {
@@ -562,7 +562,7 @@
   }
 
   .gg-guide-cta-panel {
-    padding: 35px 25px;
+    padding: 28px 22px;
   }
 
   .gg-guide-cta-panel h2 {
@@ -573,5 +573,11 @@
 @media (prefers-reduced-motion: reduce) {
   .gg-guide-shortcut {
     transition: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .gg-guide-cta {
+    padding: 20px 0 28px;
   }
 }
