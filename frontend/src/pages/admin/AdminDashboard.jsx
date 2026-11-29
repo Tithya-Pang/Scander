@@ -77,6 +77,29 @@ function OrdersChart({ data = [] }) {
 }
 
 
+function PopularDishImage({ dish }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [dish.image_url]);
+
+  return (
+    <div className="a-popular-image">
+      {dish.image_url && !failed ? (
+        <img
+          src={dish.image_url}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <Icon name="utensils" size={19} />
+      )}
+    </div>
+  );
+}
+
 export default function AdminDashboard() {
 
   // Real statistics from the backend.
@@ -548,9 +571,7 @@ export default function AdminDashboard() {
                     {index + 1}
                   </span>
 
-                  <div className="a-popular-image">
-                    <Icon name="utensils" size={19} />
-                  </div>
+                  <PopularDishImage dish={dish} />
 
                   <div className="a-popular-info">
                     <strong>{dish.name}</strong>

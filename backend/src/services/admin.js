@@ -540,11 +540,12 @@ export const getPopularDishes = async (restaurantId) => {
   // 3. Get the names of those menu items.
   const itemIds = [...quantities.keys()];
   const names = new Map();
+  const images = new Map();
 
   for (let i = 0; i < itemIds.length; i += 100) {
     const { data, error } = await adminSupabase
       .from("menu_item")
-      .select("item_id, name")
+      .select("item_id, name, image_url")
       .eq("restaurant_id", restaurantId)
       .in("item_id", itemIds.slice(i, i + 100));
 
@@ -552,6 +553,7 @@ export const getPopularDishes = async (restaurantId) => {
 
     for (const item of data ?? []) {
       names.set(String(item.item_id), item.name);
+      images.set(String(item.item_id), item.image_url);
     }
   }
 
@@ -559,6 +561,7 @@ export const getPopularDishes = async (restaurantId) => {
   const popularDishes = itemIds.map((itemId) => ({
     item_id: Number(itemId),
     name: names.get(itemId) ?? "Unknown Item",
+    image_url: images.get(itemId) ?? null,
     quantity_sold: quantities.get(itemId),
     order_count: orderCounts.get(itemId).size,
   }));
