@@ -8,13 +8,16 @@ export default function CategoryForm({
 }) {
   const [name, setName] = useState(category?.name || '');
 
+  const [validationError, setValidationError] = useState('');
+
   function handleSubmit(event) {
     event.preventDefault();
+    setValidationError('');
 
     const cleanName = name.trim();
 
     if (!cleanName) {
-      alert('Please enter a category name.');
+      setValidationError('Please enter a category name.');
       return;
     }
 
@@ -41,6 +44,10 @@ export default function CategoryForm({
           maxLength={80}
           required
         />
+
+        {validationError && (
+          <p role="alert" className="admin-image-error">{validationError}</p>
+        )}
 
         <div className="admin-form-actions">
           <button

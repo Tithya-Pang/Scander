@@ -9,13 +9,16 @@ export default function TableForm({
   const [name, setName] = useState(table?.name ?? '');
   const [capacity, setCapacity] = useState(table?.capacity ?? 4);
 
+  const [validationError, setValidationError] = useState('');
+
   function handleSubmit(event) {
     event.preventDefault();
+    setValidationError('');
 
     const seats = Number(capacity);
 
     if (!name.trim() || !Number.isInteger(seats) || seats < 1) {
-      alert('Enter a table name and a valid seating capacity.');
+      setValidationError('Enter a table name and a valid seating capacity.');
       return;
     }
 
@@ -51,6 +54,10 @@ export default function TableForm({
           onChange={event => setCapacity(event.target.value)}
           required
         />
+
+        {validationError && (
+          <p role="alert" className="admin-image-error">{validationError}</p>
+        )}
 
         <div className="admin-form-actions">
           <button

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { changeStaffPassword } from '../../services/authService';
@@ -17,12 +17,25 @@ export default function PasswordSettings({ kitchen = false }) {
   const [message, setMessage] = useState('');
 
   const navigate = useNavigate();
+  const [revocationWarning, setRevocationWarning] = useState(false);
+  const warningRef = useRef(null);
+
+  useEffect(() => {
+    if (revocationWarning && !warningRef.current?.open) {
+      warningRef.current?.showModal();
+    }
+  }, [revocationWarning]);
+
+  function finishLogout() {
+    clearStaffSession();
+    navigate('/login', { replace: true });
+  }
 
 
   // Change staff password
   async function save() {
 
-    if (busy) return;
+    if (busy || revocationWarning) return;
 
     // Validate the new password
     if (
@@ -48,10 +61,12 @@ export default function PasswordSettings({ kitchen = false }) {
         next
       );
 
-      // Clear the current login session
-      clearStaffSession();
 
       // Warn if server session revocation fails
+      if (!result.sessions_revoked && !kitchen) {
+        setRevocationWarning(true);
+        return;
+      }
       if (!result.sessions_revoked) {
         window.alert(
           'Password changed, but server session revocation could not be confirmed.'
@@ -59,9 +74,7 @@ export default function PasswordSettings({ kitchen = false }) {
       }
 
       // Redirect to the login page
-      navigate('/login', {
-        replace: true
-      });
+      finishLogout();
 
     } catch (e) {
 
@@ -89,6 +102,17 @@ export default function PasswordSettings({ kitchen = false }) {
       }
     >
 
+      {!kitchen && (
+        <dialog ref={warningRef} className="a-menu-delete-dialog"
+          aria-labelledby="password-warning-title"
+          onCancel={event => { event.preventDefault(); finishLogout(); }}>
+          <h2 id="password-warning-title">Password changed</h2>
+          <p>Your password was changed, but server session revocation could not be confirmed. Please sign in again.</p>
+          <div className="a-menu-delete-actions">
+            <button type="button" className="a-menu-delete-cancel" onClick={finishLogout}>Sign in again</button>
+          </div>
+        </dialog>
+      )}
       <h2>Change Password</h2>
 
       <p>

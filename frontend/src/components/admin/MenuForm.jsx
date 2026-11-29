@@ -89,8 +89,11 @@ export default function MenuForm({
     setImageError('');
   }
 
+  const [validationError, setValidationError] = useState('');
+
   function handleSubmit(event) {
     event.preventDefault();
+    setValidationError('');
 
     if (saving) return;
 
@@ -106,7 +109,7 @@ export default function MenuForm({
         price * 100 - Math.round(price * 100)
       ) > 0.000001
     ) {
-      alert(
+      setValidationError(
         'Enter a valid item name, category, and price with up to 2 decimal places.'
       );
       return;
@@ -301,6 +304,10 @@ export default function MenuForm({
         )}
 
         {/* FORM ACTIONS */}
+        {validationError && (
+          <p role="alert" className="admin-image-error">{validationError}</p>
+        )}
+
         <div className="admin-form-actions">
           <button
             type="button"

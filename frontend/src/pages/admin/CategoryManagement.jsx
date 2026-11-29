@@ -66,6 +66,15 @@ export default function CategoryManagement() {
 
   // Prevent duplicate operations
   const operationLock = useRef(false);
+  const [pendingCategory, setPendingCategory] = useState(null);
+  const confirmRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = confirmRef.current;
+    if (pendingCategory && dialog && !dialog.open) dialog.showModal();
+    if (!pendingCategory && dialog?.open) dialog.close();
+  }, [pendingCategory]);
+
 
   // ==========================================
   // LOAD DATA FROM BACKEND
@@ -277,7 +286,7 @@ export default function CategoryManagement() {
   // DELETE CATEGORY
   // ==========================================
 
-  async function handleDelete(category) {
+  async function handleDelete(category, confirmed = false) {
     if (actionBusy || operationLock.current) return;
 
     const categoryItems = getCategoryItems(category.id);
@@ -290,12 +299,11 @@ export default function CategoryManagement() {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Delete category "${category.name}"?\n\n` +
-      'This category will be removed from the active menu.'
-    );
-
-    if (!confirmed) return;
+    if (!confirmed) {
+      setDeleteError('');
+      setPendingCategory(category);
+      return;
+    }
 
     operationLock.current = true;
     setDeletingCategoryId(category.id);
@@ -303,6 +311,7 @@ export default function CategoryManagement() {
 
     try {
       await deleteCategory(category.id);
+      setPendingCategory(null);
 
       // Refresh database categories
       setRefreshKey(previous => previous + 1);
@@ -324,6 +333,36 @@ export default function CategoryManagement() {
 
   return (
     <section className="a-catalog-page">
+      <dialog
+        ref={confirmRef}
+        className="a-menu-delete-dialog"
+        aria-labelledby="admin-confirm-title"
+        onCancel={event => {
+          event.preventDefault();
+          if (!(deletingCategoryId !== null)) setPendingCategory(null);
+        }}
+      >
+        {pendingCategory && (
+          <>
+            <div className="a-menu-delete-icon">
+              <Icon name="trash" size={24} />
+            </div>
+            <h2 id="admin-confirm-title">Delete category?</h2>
+            <p>Are you sure you want to remove <strong>{pendingCategory.name}</strong>?</p>
+            <p className="a-menu-delete-note">This category will be removed from the active menu.</p>
+            {deleteError && <p role="alert" className="admin-image-error">{deleteError}</p>}
+            <div className="a-menu-delete-actions">
+              <button type="button" autoFocus className="a-menu-delete-cancel"
+                disabled={deletingCategoryId !== null} onClick={() => setPendingCategory(null)}>Cancel</button>
+              <button type="button" className="a-menu-delete-confirm"
+                disabled={deletingCategoryId !== null} onClick={() => handleDelete(pendingCategory, true)}>
+                {deletingCategoryId !== null ? 'Processing...' : 'Delete Category'}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
+
 
       {/* PAGE HEADING */}
       <header className="a-catalog-heading">

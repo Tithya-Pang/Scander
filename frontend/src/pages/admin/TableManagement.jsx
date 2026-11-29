@@ -158,6 +158,7 @@ function TableEditor({
 
 function TableQRCodeDialog({ table, onClose }) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const qrRef = useRef(null);
   const url = getTableUrl(table);
 
@@ -193,14 +194,13 @@ function TableQRCodeDialog({ table, onClose }) {
   }
 
   async function copyUrl() {
+    setCopyError(false);
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
     } catch {
-      window.prompt(
-        'Copy the customer menu link:',
-        url
-      );
+      setCopied(false);
+      setCopyError(true);
     }
   }
 
@@ -279,6 +279,11 @@ function TableQRCodeDialog({ table, onClose }) {
           </small>
 
           <code>{url}</code>
+          {copyError && (
+            <label>Copy this link manually:
+              <input readOnly value={url} onFocus={event => event.target.select()} />
+            </label>
+          )}
         </div>
 
         <div className="a-qr-actions">
@@ -331,6 +336,15 @@ function TableQRCodeDialog({ table, onClose }) {
 
 export default function TableManagement() {
   const [tables, setTables] = useState([]);
+  const [pendingTable, setPendingTable] = useState(null);
+  const confirmRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = confirmRef.current;
+    if (pendingTable && dialog && !dialog.open) dialog.showModal();
+    if (!pendingTable && dialog?.open) dialog.close();
+  }, [pendingTable]);
+  const statusLock = useRef(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -519,23 +533,21 @@ export default function TableManagement() {
   // ACTIVATE / DEACTIVATE TABLE
   // ==========================================
 
-  async function changeStatus(table, newStatus) {
+  async function changeStatus(table, newStatus, confirmed = false) {
+    if (statusLock.current || loading || saving) return;
     const newIsActive = newStatus === 'Active';
 
     if (table.isActive === newIsActive) {
       return;
     }
 
-    if (!newIsActive) {
-      const confirmed = window.confirm(
-        `Deactivate "${table.name}"?\n\n` +
-        'Its QR code should no longer be accepted ' +
-        'for new orders once customer-side validation ' +
-        'is connected.'
-      );
-
-      if (!confirmed) return;
+    if (!newIsActive && !confirmed) {
+      setError('');
+      setPendingTable(table);
+      return;
     }
+
+    statusLock.current = true;
 
     setBusyTableId(table.id);
     setError('');
@@ -561,6 +573,7 @@ export default function TableManagement() {
         )
       );
 
+      setPendingTable(null);
       setNotice(
         `${table.name} is now ${
           newIsActive ? 'active' : 'inactive'
@@ -578,8 +591,11 @@ export default function TableManagement() {
       );
 
       // Restore the server's current state.
+      const message = err.message || 'Unable to update table status.';
       await loadTables();
+      setError(message);
     } finally {
+      statusLock.current = false;
       setBusyTableId(null);
     }
   }
@@ -605,6 +621,36 @@ export default function TableManagement() {
 
   return (
     <section className="a-tables-page">
+      <dialog
+        ref={confirmRef}
+        className="a-menu-delete-dialog"
+        aria-labelledby="admin-confirm-title"
+        onCancel={event => {
+          event.preventDefault();
+          if (!(busyTableId !== null)) setPendingTable(null);
+        }}
+      >
+        {pendingTable && (
+          <>
+            <div className="a-menu-delete-icon">
+              <Icon name="trash" size={24} />
+            </div>
+            <h2 id="admin-confirm-title">Deactivate table?</h2>
+            <p>Are you sure you want to deactivate <strong>{pendingTable.name}</strong>?</p>
+            <p className="a-menu-delete-note">This marks the table inactive. New QR orders are restricted where customer-side validation is enabled.</p>
+            {error && <p role="alert" className="admin-image-error">{error}</p>}
+            <div className="a-menu-delete-actions">
+              <button type="button" autoFocus className="a-menu-delete-cancel"
+                disabled={busyTableId !== null} onClick={() => setPendingTable(null)}>Cancel</button>
+              <button type="button" className="a-menu-delete-confirm"
+                disabled={busyTableId !== null} onClick={() => changeStatus(pendingTable, 'Inactive', true)}>
+                {busyTableId !== null ? 'Processing...' : 'Deactivate Table'}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
+
 
       {/* HEADER */}
       <header className="a-tables-heading">

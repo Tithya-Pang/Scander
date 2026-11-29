@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Icon from '../../components/common/Icon';
 import MenuForm from '../../components/admin/MenuForm';
@@ -61,6 +61,18 @@ export default function MenuManagement() {
 
   const [deletingItemId, setDeletingItemId] = useState(null);
   const [deleteError, setDeleteError] = useState('');
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const deleteDialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+
+    if (pendingDelete && dialog && !dialog.open) {
+      dialog.showModal();
+    } else if (!pendingDelete && dialog?.open) {
+      dialog.close();
+    }
+  }, [pendingDelete]);
 
   // ==========================================
   // LOAD MENU DATA
@@ -326,13 +338,6 @@ export default function MenuManagement() {
   async function handleDelete(item) {
     if (actionBusy) return;
 
-    const confirmed = window.confirm(
-      `Remove "${item.name}" from the menu?\n\n` +
-      'Historical order records will be preserved.'
-    );
-
-    if (!confirmed) return;
-
     setDeletingItemId(item.id);
     setDeleteError('');
 
@@ -344,6 +349,8 @@ export default function MenuManagement() {
           existing => existing.id !== item.id
         )
       );
+
+      setPendingDelete(null);
 
       if (editingItem?.id === item.id) {
         setEditingItem(null);
@@ -487,7 +494,7 @@ export default function MenuManagement() {
         </p>
       )}
 
-      {deleteError && (
+      {deleteError && !pendingDelete && (
         <p role="alert" className="admin-image-error">
           {deleteError}
         </p>
@@ -505,6 +512,69 @@ export default function MenuManagement() {
           saveError={saveError}
         />
       )}
+
+      {/* DELETE CONFIRMATION MODAL */}
+      <dialog
+        ref={deleteDialogRef}
+        className="a-menu-delete-dialog"
+        aria-labelledby="menu-delete-title"
+        aria-describedby="menu-delete-description"
+        onCancel={event => {
+          event.preventDefault();
+          if (deletingItemId === null) {
+            setPendingDelete(null);
+          }
+        }}
+      >
+        {pendingDelete && (
+          <>
+            <div className="a-menu-delete-icon">
+              <Icon name="trash" size={24} />
+            </div>
+
+            <h2 id="menu-delete-title">Delete menu item?</h2>
+
+            <p id="menu-delete-description">
+              Are you sure you want to remove{' '}
+              <strong>{pendingDelete.name}</strong> from the menu?
+            </p>
+
+            <p className="a-menu-delete-note">
+              Historical order records will be preserved.
+            </p>
+
+            {deleteError && (
+              <p role="alert" className="admin-image-error">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="a-menu-delete-actions">
+              <button
+                type="button"
+                className="a-menu-delete-cancel"
+                autoFocus
+                disabled={deletingItemId !== null}
+                onClick={() => {
+                  setDeleteError('');
+                  setPendingDelete(null);
+                }}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="a-menu-delete-confirm"
+                disabled={actionBusy}
+                onClick={() => handleDelete(pendingDelete)}
+              >
+                {deletingItemId !== null ? 'Deleting...' : 'Delete Menu Item'}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
 
       {/* MENU CATALOG */}
       <section className="card a-catalog-panel">
@@ -676,9 +746,10 @@ export default function MenuManagement() {
                           type="button"
                           className="a-catalog-delete"
                           disabled={actionBusy}
-                          onClick={() =>
-                            handleDelete(item)
-                          }
+                          onClick={() => {
+                            setDeleteError('');
+                            setPendingDelete(item);
+                          }}
                         >
                           <Icon name="trash" size={15} />
 

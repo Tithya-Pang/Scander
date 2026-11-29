@@ -70,3 +70,40 @@ export async function getAdminOrderDetails(orderId) {
 
   return response.data;
 }
+
+// Retrieve all payment records in bounded, cursor-based batches.
+export async function getPaymentRecords(signal) {
+  const records = [];
+  let after = 0;
+  while (true) {
+    const response = await apiRequest(`/admin/payments?after=${after}`, {
+      headers: authHeaders(),
+      cache: 'no-store',
+      signal,
+    });
+    if (!Array.isArray(response?.data)) {
+      throw new Error('Invalid payment records response.');
+    }
+    records.push(...response.data);
+    if (response.nextCursor == null) break;
+    const next = Number(response.nextCursor);
+    if (!Number.isSafeInteger(next) || next <= after) {
+      throw new Error('Invalid payment pagination.');
+    }
+    after = next;
+  }
+  return records;
+}
+
+export async function confirmCounterPayment(orderId) {
+  const id = Number(orderId);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('Invalid order ID.');
+  }
+  const response = await apiRequest(`/admin/payments/${id}/confirm`, {
+    method: 'PATCH',
+    headers: authHeaders(),
+  });
+  if (!response?.data) throw new Error('Invalid confirmation response. Refresh before retrying.');
+  return response.data;
+}
